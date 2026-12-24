@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Tunnel test</title>
+<style>
+  :root{
+    --ink:#23282b; --paper:#e6e0d4; --paper2:#d8d0c0; --muted:#6a6b66;
+    --brick:#a5523f; --slate:#3f6478; --lamp:#e9c27a;
+    --serif:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif;
+    --sans:"Avenir Next","Segoe UI","Helvetica Neue",Cantarell,Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#15191b;color:var(--ink);font-family:var(--sans);overflow:hidden}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .screen{position:fixed;inset:0;overflow:auto;display:none}
+  .screen.on{display:block}
+  #menu{background:var(--paper)}
+  .wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4.5vh,52px) 24px 32px}
+  h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,76px);line-height:1;margin:0 0 14px}
+  h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 8px}
+  p{font-size:17px;line-height:1.5;margin:0 0 12px;max-width:62ch}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:20px 0;border-top:1px solid var(--ink);padding-top:18px}
+  @media(max-width:680px){.cols{grid-template-columns:1fr}}
+  fieldset{border:0;padding:0;margin:0 0 14px}
+  legend{font-size:15px;color:var(--muted);padding:0;margin-bottom:8px}
+  .opts{display:flex;flex-wrap:wrap;gap:8px}
+  .opts label{cursor:pointer}
+  .opts input{position:absolute;opacity:0}
+  .opts span{display:block;padding:9px 16px;border:1px solid var(--ink);font-size:16px}
+  .opts input:checked+span{background:var(--ink);color:var(--paper)}
+  .opts input:focus-visible+span,button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+  button{font:inherit;font-size:18px;padding:13px 28px;border:0;background:var(--brick);color:#fff;cursor:pointer}
+  button.quiet{background:transparent;color:var(--ink);border:1px solid var(--ink)}
+  .keys{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
+  .key{min-width:38px;padding:7px 10px;text-align:center;border:1px solid var(--muted);font-size:15px;background:transparent}
+  .key.down{background:var(--lamp);border-color:var(--ink)}
+  .small{font-size:15px;color:var(--muted)}
+  .half{position:fixed;top:0;bottom:0;width:calc(50% - 20px);display:flex;align-items:center;justify-content:center;padding:20px}
+  .half.l{left:0}.half.r{right:0}
+  .card{background:var(--paper);padding:24px 26px;max-width:410px;width:100%;max-height:100%;overflow:auto}
+  .card ul{padding-left:20px;margin:0 0 14px}.card li{font-size:17px;line-height:1.45;margin-bottom:7px}
+  .card b{font-weight:600}
+  #end .card{text-align:left}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Game view, split into boat crew on the left and seabed crew on the right"></canvas>
+
+<div id="menu" class="screen on">
+  <div class="wrap">
+    <h1>Tunnel test</h1>
+    <p>One laptop, two crews. Together you lower a tunnel section into its slot on the seabed. Each crew sees things the other can't, so you have to talk.</p>
+    <p>Boat crew sits on the left, seabed crew on the right. Stand a folder on the thick line down the middle of the screen. No peeking.</p>
+    <div class="cols">
+      <div>
+        <fieldset><legend>Players</legend><div class="opts">
+          <label><input type="radio" name="players" value="4" checked><span>Four</span></label>
+          <label><input type="radio" name="players" value="2"><span>Two</span></label>
+        </div></fieldset>
+        <fieldset><legend>Difficulty</legend><div class="opts">
+          <label><input type="radio" name="level" value="easy" checked><span>Easy</span></label>
+          <label><input type="radio" name="level" value="normal"><span>Normal</span></label>
+          <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
+        </div></fieldset>
+        <button id="go">Start</button>
+      </div>
+      <div>
+        <h2>Keyboard check</h2>
+        <p class="small">Hold several of these at once. They should all light up. Some laptop keyboards drop keys when too many are held.</p>
+        <div class="keys" id="keys"></div>
+        <p class="small">Esc pauses. M turns sound on or off.</p>
+      </div>
+    </div>
+    <p class="small" id="phone" hidden>This needs a laptop with a keyboard. You can look around here, but you can't play it on a phone.</p>
+  </div>
+</div>
+
+<div id="brief" class="screen">
+  <div class="half l"><div class="card">
+    <h2>Boat crew</h2>
+    <ul id="boatBrief"></ul>
+    <p class="small">Only you can see the swells coming.</p>
+  </div></div>
+  <div class="half r"><div class="card">
+    <h2>Seabed crew</h2>
+    <ul>
+      <li>You can see the section and the slot. The boat crew can't.</li>
+      <li>You're facing the boat crew, so your left is their right.</li>
+      <li>When it's down in the slot and still, <b>hold Space</b> to lock it.</li>
+    </ul>
+    <p class="small">You can't see swells. Ask before you lock.</p>
+    <button id="ready">Folder's up. Go</button>
+  </div></div>
+</div>
+
+<div id="end" class="screen">
+  <div class="half l" style="width:100%"><div class="card">
+    <h2 id="endTitle"></h2>
+    <p id="endText"></p>
+    <div class="opts"><button id="again"></button><button id="toMenu" class="quiet">Change settings</button></div>
+  </div></div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   SETTINGS: change the numbers here to make the game easier or harder.
+   Distances are in metres, times in seconds.
+   ================================================================ */
+const SETTINGS = {
+  roundSeconds: 180,      // how long a round lasts
+  winchSpeed:   1.1,      // how fast each end goes up or down
+  pullSpeed:    0.8,      // sideways speed from ONE person pulling (two pulling together is double)
+  swing:        1.3,      // higher = the section follows the boat more tightly
+  swingFade:    0.9,      // higher = swinging dies down sooner
+  clampReset:   3,        // seconds to wait after a failed lock
+  levels: {
+    //        slack: spare room in the slot      warn: how long a swell is visible before it hits
+    //        gap: seconds between swells        push / lift: how hard a swell shoves and raises the section
+    //        lock: seconds to hold Space        help: matching rope colours and depth dials
+    easy:   { slack: 2.0, gap: [15, 21], warn: 8.0, push: 1.3, lift: 1.0, lock: 1.5, rocks: 1, help: true  },
+    normal: { slack: 1.2, gap: [11, 16], warn: 6.5, push: 2.0, lift: 1.4, lock: 2.5, rocks: 1, help: false },
+    hard:   { slack: 0.7, gap: [ 8, 12], warn: 5.0, push: 2.8, lift: 1.9, lock: 3.0, rocks: 2, help: false }
+  }
+};
+/* ============ End of settings. The rest is the machinery. ============ */
+
+const LEN = 10, HGT = 1.8, DEP = 2.2;   // tunnel section size
+const SLOT = 2.5;                       // depth of the slot
+const START_Y = 10.5, TOP_Y = 11.5, SWELL_TIME = 3.2;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- The simulation. Knows nothing about drawing. ---------- */
+function newRound(levelName, players) {
+  const L = SETTINGS.levels[levelName];
+  const side = Math.random() < 0.5 ? -1 : 1;
+  const tx = side * rnd(2.5, 6);
+  const hx = -side * rnd(1, 4);
+  const w = LEN + L.slack;
+  const rocks = [];
+  const first = Math.random() < 0.5 ? -1 : 1;
+  for (let i = 0; i < L.rocks; i++) {
+    const s = i ? -first : first, off = w / 2 + rnd(0.9, 2.2), rw = rnd(1.2, 2);
+    const a = s > 0 ? tx + off : tx - off - rw;
+    rocks.push({ a, b: a + rw, top: SLOT + rnd(1, 2) });
+  }
+  return {
+    level: levelName, L, players, tx, w, rocks, hx, x: hx, vx: 0,
+    r: [START_Y, START_Y], y: [START_Y, START_Y], vy: [0, 0],
+    t: 0, left: SETTINGS.roundSeconds, swells: [], nextSwell: rnd(5, 8),
+    lock: 0, wait: 0, held: false, state: "play", bump: 0, bumpCool: 0, note: "", noteT: 0, touching: false
+  };
+}
+function walls(s) {
+  return [{ a: -60, b: s.tx - s.w / 2, top: SLOT }, { a: s.tx + s.w / 2, b: 60, top: SLOT }, ...s.rocks];
+}
+function lockProblem(s) {
+  if (Math.min(s.y[0], s.y[1]) > SLOT) return "Too high. It isn't in the slot yet.";
+  if (Math.abs(s.y[0] - s.y[1]) > 0.3) return "It's tilted.";
+  if (Math.max(s.y[0], s.y[1]) > 0.3) return "Not all the way down.";
+  if (Math.abs(s.vx) > 0.3 || Math.abs(s.vy[0]) + Math.abs(s.vy[1]) > 0.6) return "It's still moving.";
+  return "";
+}
+function hit(s, speed) {
+  if (speed > 0.55 && s.bumpCool <= 0) { s.bump = clamp(speed / 2, 0.3, 1); s.bumpCool = 0.5; s.justBumped = true; }
+}
+// input: { v:[-1..1,-1..1] up/down for each end, h:[..] sideways for each person, lock:bool }
+function step(s, input, dt) {
+  if (s.state !== "play") return;
+  s.t += dt; s.left -= dt; s.bumpCool -= dt; s.bump = Math.max(0, s.bump - dt * 1.6); s.noteT -= dt;
+  const S = SETTINGS, L = s.L;
+
+  // Swells
+  s.nextSwell -= dt;
+  if (s.nextSwell <= 0) {
+    s.swells.push({ dir: Math.random() < 0.5 ? 1 : -1, t: -L.warn, power: rnd(0.8, 1.15) });
+    s.nextSwell = rnd(L.gap[0], L.gap[1]);
+  }
+  let push = 0; const heave = [0, 0];
+  for (const w of s.swells) {
+    w.t += dt;
+    if (w.t > 0) {
+      const p = w.t / SWELL_TIME;
+      push += w.dir * L.push * w.power * Math.sin(Math.PI * clamp(p, 0, 1));
+      // The side the swell comes from rises first, so the section tilts.
+      const a = clamp(p * 1.25, 0, 1), b = clamp(p * 1.25 - 0.25, 0, 1);
+      const near = L.lift * w.power * Math.sin(Math.PI * a), far = L.lift * w.power * Math.sin(Math.PI * b);
+      heave[0] += w.dir > 0 ? near : far; heave[1] += w.dir > 0 ? far : near;
+    }
+  }
+  s.swells = s.swells.filter(w => w.t < SWELL_TIME);
+  s.heave = heave;
+
+  // People
+  let pull = input.h[0] + input.h[1];
+  if (s.players === 2) pull = clamp(pull, -1, 1) * 2;
+  s.hx = clamp(s.hx + pull * S.pullSpeed * dt, -8, 8);
+  for (let i = 0; i < 2; i++) {
+    s.r[i] = clamp(s.r[i] + input.v[i] * S.winchSpeed * dt, Math.max(-0.2, s.y[i] - heave[i] - 0.8), TOP_Y);
+  }
+
+  // Section movement
+  s.vx += (-(s.x - s.hx) * S.swing - s.vx * S.swingFade + push) * dt;
+  if (s.touching) s.vx *= Math.exp(-3 * dt);
+  s.x += s.vx * dt;
+  for (let i = 0; i < 2; i++) {
+    const want = s.r[i] + heave[i];
+    s.vy[i] += (-(s.y[i] - want) * 14 - s.vy[i] * 5) * dt;
+    s.y[i] += s.vy[i] * dt;
+  }
+
+  // Bumping into things
+  s.touching = false;
+  for (let i = 0; i < 2; i++) if (s.y[i] < 0) {
+    hit(s, -s.vy[i] * 0.7); s.y[i] = 0; s.vy[i] = Math.max(0, -s.vy[i] * 0.2); s.touching = true;
+  }
+  for (const b of walls(s)) {
+    const xl = s.x - LEN / 2, xr = s.x + LEN / 2;
+    const a = Math.max(xl, b.a), c = Math.min(xr, b.b);
+    if (c <= a) continue;
+    const at = q => s.y[0] + (s.y[1] - s.y[0]) * (q - xl) / LEN;
+    const cx = at(a) < at(c) ? a : c, pen = b.top - at(cx);
+    if (pen <= 0) continue;
+    const fromLeft = xr - b.a, fromRight = b.b - xl, side = Math.min(fromLeft, fromRight);
+    if (side < pen) {                                  // hit it sideways
+      const d = fromLeft < fromRight ? -1 : 1;
+      s.x += d * side;
+      if (s.vx * d < 0) { hit(s, Math.abs(s.vx)); s.vx = -s.vx * 0.35; }
+    } else {                                           // landed on top
+      const k = (cx - xl) / LEN, m = (1 - k) * (1 - k) + k * k;
+      const v = s.vy[0] * (1 - k) + s.vy[1] * k;
+      s.y[0] += pen * (1 - k) / m; s.y[1] += pen * k / m;
+      if (v < 0) {
+        hit(s, -v * 0.7);
+        s.vy[0] -= v * 1.2 * (1 - k) / m; s.vy[1] -= v * 1.2 * k / m;
+      }
+      s.touching = true;
+    }
+  }
+
+  // Locking
+  // A failed attempt costs a few seconds, so it's worth asking about swells first.
+  s.wait = Math.max(0, s.wait - dt);
+  if (!input.lock) { s.held = false; s.lock = 0; }
+  else if (s.lock > 0 || (!s.held && s.wait === 0)) {
+    const why = lockProblem(s);
+    if (why) { s.note = s.lock > 0 ? "It moved. The clamps slipped." : why; s.noteT = 2; s.wait = SETTINGS.clampReset; s.lock = 0; s.held = true; }
+    else { s.held = true; s.lock += dt; s.noteT = 0; if (s.lock >= L.lock) s.state = "won"; }
+  }
+  if (s.state === "play" && s.left <= 0) { s.left = 0; s.state = "lost"; }
+}
+
+/* ---------- Keyboard ---------- */
+const down = new Set(); let spaceTap = false;   // spaceTap catches very quick presses
+const KEYS = [["KeyW","W"],["KeyA","A"],["KeyS","S"],["KeyD","D"],["ArrowUp","↑"],["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"],["Space","Space"]];
+const $ = id => document.getElementById(id);
+$("keys").innerHTML = KEYS.map(k => `<span class="key" data-k="${k[0]}">${k[1]}</span>`).join("");
+const showKeys = () => document.querySelectorAll(".key").forEach(e => e.classList.toggle("down", down.has(e.dataset.k)));
+addEventListener("keydown", e => {
+  const mine = KEYS.some(k => k[0] === e.code);
+  // Leave arrows and Space alone when a menu control is using them.
+  const onControl = mode !== "play" && e.target.closest && e.target.closest("button,input");
+  if (mine && !onControl && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
+  if (mine) { down.add(e.code); if (e.code === "Space" && mode === "play") spaceTap = true; if (mode === "menu") showKeys(); }
+  if (e.repeat) return;
+  if (e.code === "Escape") { if (mode === "play") pause(); else if (mode === "pause") resume(); }
+  if (e.code === "Enter" && mode === "pause" && !onControl) resume();
+  else if (e.code === "Enter" && mode === "over" && $("end").classList.contains("on") && !onControl) retry();
+  if (e.code === "KeyM") muted = !muted;
+});
+addEventListener("keyup", e => { down.delete(e.code); if (mode === "menu") showKeys(); });
+addEventListener("blur", () => { down.clear(); showKeys(); if (mode === "play") pause(); });
+const axis = (neg, pos) => (down.has(pos) ? 1 : 0) - (down.has(neg) ? 1 : 0);
+const readInput = () => ({
+  v: [axis("KeyS", "KeyW"), axis("ArrowDown", "ArrowUp")],
+  h: [axis("KeyA", "KeyD"), axis("ArrowLeft", "ArrowRight")],
+  lock: down.has("Space") || spaceTap
+});
+
+/* ---------- Sound (never gives away a swell) ---------- */
+let audio = null, muted = false;
+function sound(kind) {
+  if (muted) return;
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === "suspended") audio.resume();
+    const tone = (f, f2, at, len, vol) => {
+      const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime + at;
+      o.type = "sine"; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f2, t + len);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + 0.05);
+    };
+    if (kind === "bump") tone(110, 38, 0, 0.45, 0.5);
+    if (kind === "won") [262, 330, 392, 523].forEach((f, i) => tone(f, f, i * 0.13, 0.9, 0.16));
+    if (kind === "lost") tone(220, 98, 0, 1.1, 0.2);
+  } catch (e) { /* sound is optional */ }
+}
+
+/* ---------- Screens ---------- */
+let mode = "menu", game = newRound("easy", 4), laid = 0, countdown = 0;
+const show = id => ["menu", "brief", "end"].forEach(k => $(k).classList.toggle("on", k === id));
+const picked = n => document.querySelector(`input[name=${n}]:checked`).value;
+if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) $("phone").hidden = false;
+
+function briefing() {
+  game = newRound(picked("level"), +picked("players"));
+  const help = game.L.help;
+  $("boatBrief").innerHTML = game.players === 4
+    ? `<li><b>Left player:</b> W and S raise and lower the ${help ? "red" : "left"} rope. A and D pull sideways.</li>
+       <li><b>Right player:</b> ↑ and ↓ raise and lower the ${help ? "blue" : "right"} rope. ← and → pull sideways.</li>
+       <li>Pull the same way together to move faster.</li>`
+    : `<li><b>W and S</b> raise and lower the ${help ? "red" : "left"} rope.</li>
+       <li><b>↑ and ↓</b> raise and lower the ${help ? "blue" : "right"} rope.</li>
+       <li><b>A and D</b>, or ← and →, pull sideways.</li>`;
+  mode = "brief"; show("brief"); $("ready").focus();
+}
+function play() { mode = "play"; countdown = 3; down.clear(); spaceTap = false; show(""); document.activeElement.blur(); }
+function retry() { game = newRound(game.level, game.players); play(); }
+function pause() { mode = "pause"; endCard("Paused", "Nothing moves until you carry on.", "Carry on"); }
+function resume() { mode = "play"; down.clear(); show(""); document.activeElement.blur(); last = performance.now(); }
+function endCard(title, text, button) {
+  $("endTitle").textContent = title; $("endText").textContent = text; $("again").textContent = button;
+  show("end");
+}
+function finish() {
+  if (game.state === "won") {
+    laid++; mode = "over"; sound("won");
+    const s = Math.round(game.t);
+    setTimeout(() => { if (mode === "over") { endCard("Locked in", `That took ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}. A light now burns on the water for each section you've laid: ${laid} so far.`, "Lay the next one"); } }, 1300);
+  } else {
+    mode = "over"; sound("lost");
+    endCard("Out of time", "The weather is closing in. The section is safe, so you can go straight back out.", "Try again");
+  }
+}
+$("go").onclick = briefing;
+$("ready").onclick = play;
+$("again").onclick = () => mode === "pause" ? resume() : retry();
+$("toMenu").onclick = () => { mode = "menu"; down.clear(); showKeys(); show("menu"); };
+
+/* ---------- Drawing: a tiny 3D painter on a plain 2D canvas ---------- */
+const cv = $("c"), g = cv.getContext("2d");
+let W = 0, H = 0;
+function resize() {
+  const d = Math.min(devicePixelRatio || 1, 1.5);
+  W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
+}
+addEventListener("resize", resize); resize();
+
+let view;   // {x,y,z,dir,f,ox,oy}
+const NEAR = 0.4;
+const cam = p => [view.dir * (p[0] - view.x), p[1] - view.y, view.dir * (p[2] - view.z)];
+const scr = c => [view.ox + view.f * c[0] / c[2], view.oy - view.f * c[1] / c[2]];
+function poly(pts, fill, cull) {
+  const c = pts.map(cam), out = [];
+  for (let i = 0; i < c.length; i++) {                 // cut off anything behind the viewer
+    const a = c[i], b = c[(i + 1) % c.length], ia = a[2] > NEAR, ib = b[2] > NEAR;
+    if (ia) out.push(a);
+    if (ia !== ib) { const k = (NEAR - a[2]) / (b[2] - a[2]); out.push([a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k, NEAR]); }
+  }
+  if (out.length < 3) return;
+  const s = out.map(scr);
+  if (cull) { let A = 0; for (let i = 0; i < s.length; i++) { const a = s[i], b = s[(i + 1) % s.length]; A += a[0] * b[1] - b[0] * a[1]; } if (A <= 0) return; }
+  g.beginPath(); s.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath();
+  g.fillStyle = fill; g.fill();
+  g.strokeStyle = fill; g.lineWidth = 0.7; g.stroke();
+}
+const shade = (rgb, k) => `rgb(${rgb.map(v => Math.round(clamp(v * k, 0, 255))).join(",")})`;
+const mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+// Box from (x0,y0,z0) to (x1,y1,z1), optionally tilted around a centre point.
+function box(x0, x1, y0, y1, z0, z1, rgb, tilt, cx, cy) {
+  const P = (x, y, z) => {
+    if (!tilt) return [x, y, z];
+    const c = Math.cos(tilt), s = Math.sin(tilt), dx = x - cx, dy = y - cy;
+    return [cx + dx * c - dy * s, cy + dx * s + dy * c, z];
+  };
+  const v = [P(x0,y0,z0),P(x1,y0,z0),P(x1,y1,z0),P(x0,y1,z0),P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)];
+  const f = [[0,3,2,1,.92],[4,5,6,7,.92],[0,4,7,3,.7],[1,2,6,5,.7],[3,7,6,2,1.12],[0,1,5,4,.55]];
+  for (const q of f) poly([v[q[0]], v[q[1]], v[q[2]], v[q[3]]].reverse(), shade(rgb, q[4]), true);
+}
+function line(a, b, color, width, sag) {
+  const A = cam(a), B = cam(b); if (A[2] < NEAR || B[2] < NEAR) return;
+  const p = scr(A), q = scr(B);
+  g.beginPath(); g.moveTo(p[0], p[1]);
+  if (sag) g.quadraticCurveTo((p[0] + q[0]) / 2 + sag, (p[1] + q[1]) / 2, q[0], q[1]); else g.lineTo(q[0], q[1]);
+  g.strokeStyle = color; g.lineWidth = width; g.stroke();
+}
+const BRICK = [165, 82, 63], SLATE = [72, 112, 134], ROPE = [196, 186, 160];
+const css = c => `rgb(${c.map(Math.round).join(",")})`;
+
+/* Boat crew's view: sky, far shore, sea with swells, two ropes. */
+const TOWERS = Array.from({ length: 34 }, (_, i) => ({ x: -190 + i * 11.5 + (i * 37 % 7), w: 5 + (i * 53 % 6), h: 9 + (i * 71 % 23), c: i * 29 % 3 }));
+function seaHeight(x, z, s, t) {
+  let y = 0.10 * Math.sin(x * 0.7 + t * 0.9) + 0.09 * Math.sin(z * 0.8 - t * 1.1 + x * 0.2);
+  for (const w of s.swells) {
+    // Travels from far out on one side to just under the boat.
+    const k = w.t < 0 ? -w.t / s.L.warn : -w.t / 4;
+    const px = -w.dir * 34 * k, pz = 3 + 46 * k;
+    const n = Math.hypot(34, 46), ux = w.dir * 34 / n, uz = -46 / n;
+    const along = (x - px) * ux + (z - pz) * uz, across = (x - px) * -uz + (z - pz) * ux;
+    y += 2.3 * w.power * Math.exp(-(along * along) / 11 - (across * across) / 150) * clamp((1.02 - k) * 8, 0, 1);
+  }
+  return y;
+}
+const ROWS = []; for (let z = 105; z > -4; z = z > 8 ? z * 0.89 : z - 1) ROWS.push(z); ROWS.push(-5);
+function drawBoat(s, t, x, w) {
+  g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip();
+  const heave = s.heave || [0, 0], calm = reduceMotion ? 0.15 : 1;
+  const roll = clamp((heave[1] - heave[0]) * 0.045, -0.09, 0.09) * calm + Math.sin(t * 0.5) * 0.008 * calm;
+  const rise = (heave[0] + heave[1]) / 2 * 0.35 * calm + s.bump * Math.sin(t * 45) * 0.05 * calm;
+  view = { x: 0, y: 4.1 + rise, z: -7, dir: 1, f: Math.min(w * 0.78, H * 0.75), ox: x + w / 2, oy: H * 0.36 };
+  const sky = g.createLinearGradient(0, 0, 0, H * 0.4);
+  sky.addColorStop(0, "#8d9a9c"); sky.addColorStop(1, "#dccbb2"); g.fillStyle = sky; g.fillRect(x, 0, w, H);
+  g.translate(view.ox, view.oy); g.rotate(roll); g.translate(-view.ox, -view.oy);
+  // Slow brush-stroke clouds
+  g.lineCap = "round";
+  for (let i = 0; i < 6; i++) {
+    const cx = x + ((i * 193 + t * (3 + i % 3)) % (w + 400)) - 200, cy = H * (0.05 + 0.045 * i);
+    for (let j = 0; j < 4; j++) { g.beginPath(); g.moveTo(cx - 90 + j * 9, cy + j * 4); g.quadraticCurveTo(cx, cy - 9 + j * 4, cx + 110 - j * 13, cy + 2 + j * 4); g.strokeStyle = "rgba(238,228,210,.16)"; g.lineWidth = 7 - j; g.stroke(); }
+  }
+  // Far shore slides as the boat moves, so you can tell you're moving.
+  for (const b of TOWERS) {
+    const bx = b.x - s.hx * 3, c = mix([112, 116, 116], [190, 176, 156], 0.25 + b.c * 0.15);
+    box(bx, bx + b.w, -1, b.h, 112, 116, c);
+  }
+  // Sea
+  const cols = 18, cache = [];
+  for (const z of ROWS) {
+    const half = (z + 9) * 0.85 + 5, r = [];
+    for (let i = 0; i <= cols; i++) { const px = -half + 2 * half * i / cols; r.push([px, seaHeight(px, z, s, t), z]); }
+    cache.push(r);
+  }
+  for (let j = 0; j < cache.length - 1; j++) for (let i = 0; i < cols; i++) {
+    const a = cache[j][i], b = cache[j][i + 1], c = cache[j + 1][i + 1], d = cache[j + 1][i];
+    const far = clamp(a[2] / 105, 0, 1), h = (a[1] + b[1] + c[1] + d[1]) / 4, face = clamp((a[1] - d[1]) * 0.5, -0.3, 0.35);
+    let col = mix([62, 92, 98], [150, 158, 150], far * 0.8);
+    col = mix(col, [28, 52, 60], clamp(face + h * 0.22, 0, 0.75));
+    if (h > 1.25) col = mix(col, [226, 222, 208], clamp((h - 1.25) * 1.3, 0, 0.9));
+    poly([a, b, c, d], css(col));
+  }
+  // One light on the water for every section laid
+  for (let i = Math.min(laid, 12) - 1; i >= 0; i--) {
+    const z = 14 + i * 7, bx = -9 - i * 1.6;
+    box(bx - .12, bx + .12, 0, 2.2, z, z + .2, [60, 60, 56]);
+    const p = scr(cam([bx, 2.4, z])), r = Math.max(2, 26 / (z + 7) * 3);
+    g.fillStyle = "rgba(233,194,122,.3)"; g.beginPath(); g.arc(p[0], p[1], r * 2.4, 0, 7); g.fill();
+    g.fillStyle = "#f3d596"; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill();
+  }
+  // Ropes, arms and winches
+  for (let i = 0; i < 2; i++) {
+    const X = i ? 3 : -3, col = i ? SLATE : BRICK, slack = s.y[i] - (s.r[i] + heave[i]) > 0.15;
+    const lean = clamp((s.x - s.hx) * 0.35, -1.6, 1.6), sea = seaHeight(X, 0.6, s, t);
+    line([X, 5.2, 0.6], [X + lean * 0.5, sea, 0.6], s.L.help ? css(col) : css(ROPE), 4, slack ? 24 : 0);
+    const p = scr(cam([X + lean * 0.5, sea, 0.6]));
+    // Marks on the rope travel down as it's let out and up as it's pulled in.
+    if (!slack) { const top = scr(cam([X, 5.1, 0.6])), gap = 0.22, off = (((TOP_Y - s.r[i]) * 0.45) % gap + gap) % gap;
+      g.strokeStyle = "#f3ecdd"; g.lineWidth = 5;
+      for (let k = off; k < 0.97; k += gap) { const qx = top[0] + (p[0] - top[0]) * k, qy = top[1] + (p[1] - top[1]) * k; g.beginPath(); g.moveTo(qx, qy); g.lineTo(qx, qy + 7); g.stroke(); } }
+    g.strokeStyle = "rgba(226,222,208,.6)"; g.lineWidth = 1.5; g.beginPath(); g.ellipse(p[0], p[1], 15 + 4 * Math.sin(t * 3 + i), 4.5, 0, 0, 7); g.stroke();
+    box(X - .16, X + .16, 5.1, 5.4, -4.2, .8, col);
+    box(X - .2, X + .2, 1.2, 5.4, -4.3, -3.9, col);
+    box(X - .5, X + .5, 1.5, 2.3, -4.4, -3.7, mix(col, [40, 44, 46], .45));
+    const a = s.r[i] * 3; const c = scr(cam([X, 1.9, -4.42]));
+    g.strokeStyle = "#e6e0d4"; g.lineWidth = 3; g.beginPath(); g.moveTo(c[0] - 13 * Math.cos(a), c[1] - 13 * Math.sin(a)); g.lineTo(c[0] + 13 * Math.cos(a), c[1] + 13 * Math.sin(a)); g.stroke();
+  }
+  box(-9, 9, 0.4, 1.2, -4.6, -3.2, [120, 98, 76]);
+  box(-9, 9, 1.2, 1.45, -3.35, -3.2, [230, 222, 204]);
+  g.restore();
+}
+
+/* Seabed crew's view: facing the boat crew, so left and right swap. */
+const SPECKS = Array.from({ length: 60 }, (_, i) => [(i * 97 % 101) / 101, (i * 61 % 89) / 89, 0.6 + (i * 31 % 10) / 8]);
+function drawSeabed(s, t, x, w) {
+  g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip();
+  const j = reduceMotion ? 0 : s.bump * 7;
+  view = { x: 0, y: 1.9, z: 17, dir: -1, f: Math.min(w * 0.56, H * 0.82), ox: x + w / 2 + Math.sin(t * 60) * j, oy: H * 0.74 + Math.cos(t * 53) * j };
+  const bg = g.createLinearGradient(0, 0, 0, H * 0.8);
+  bg.addColorStop(0, "#6f9290"); bg.addColorStop(.55, "#3f6466"); bg.addColorStop(1, "#294648"); g.fillStyle = bg; g.fillRect(x, 0, w, H);
+  g.save(); g.globalAlpha = .07; g.fillStyle = "#e6e0d4";      // slow light from above
+  for (let i = 0; i < 4; i++) { const bx = x + w * (0.1 + i * 0.27) + Math.sin(t * 0.15 + i) * 30; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx + 60, 0); g.lineTo(bx + 130, H * .8); g.lineTo(bx - 20, H * .8); g.fill(); }
+  g.restore();
+  for (let i = 0; i < 9; i++) box(-44 + i * 10, -37 + i * 10 + i % 3, 0, 3 + (i * 7 % 5), -16, -13, [52, 82, 83]);
+  poly([[-60, 0, 16.5], [60, 0, 16.5], [60, 0, -3], [-60, 0, -3]], "#8a8468");
+  const xl = s.tx - s.w / 2, xr = s.tx + s.w / 2;
+  poly([[xl, 0.01, 3], [xr, 0.01, 3], [xr, 0.01, -3], [xl, 0.01, -3]], "#b3a983");   // where it goes
+  const shelf = side => {
+    const edge = side < 0 ? xl : xr;
+    box(side < 0 ? -60 : edge, side < 0 ? edge : 60, 0, SLOT, -3, 3, [116, 106, 84]);
+    // Pale marker posts at the slot's edges
+    box(side < 0 ? edge - .25 : edge, side < 0 ? edge : edge + .25, 0, SLOT, 3, 3.06, [226, 206, 150]);
+    for (const r of s.rocks) if ((r.a > s.tx) === (side > 0)) box(r.a, r.b, SLOT, r.top, -1.4, 1.6, [88, 84, 74]);
+  };
+  const section = () => {
+    const th = Math.atan2(s.y[1] - s.y[0], LEN), cy = (s.y[0] + s.y[1]) / 2, X = s.x;
+    const won = s.state === "won", col = won ? [205, 180, 124] : [176, 172, 158];
+    for (let i = 0; i < 2; i++) {
+      const e = (i ? 1 : -1) * (LEN / 2 - 0.7), ax = X + e * Math.cos(th) - HGT * Math.sin(th), ay = cy + e * Math.sin(th) + HGT * Math.cos(th);
+      const slack = s.y[i] - (s.r[i] + (s.heave || [0, 0])[i]) > 0.15;
+      line([ax, ay, 0], [s.hx + e, 45, 0], s.L.help ? css(i ? SLATE : BRICK) : css(ROPE), 3.5, slack ? 16 : 0);
+    }
+    box(X - LEN / 2, X + LEN / 2, cy, cy + HGT, -DEP / 2, DEP / 2, col, th, X, cy);
+    for (let k = -2; k <= 2; k++) box(X + k * 2.3 - .14, X + k * 2.3 + .14, cy, cy + HGT, DEP / 2, DEP / 2 + .05, shade2(col, .72), th, X, cy);
+    if (won) { g.save(); g.globalAlpha = .25 + .1 * Math.sin(t * 5); const p = scr(cam([X, cy + 1, 1])); const gr = g.createRadialGradient(p[0], p[1], 10, p[0], p[1], w * .5); gr.addColorStop(0, "#f3d596"); gr.addColorStop(1, "rgba(243,213,150,0)"); g.fillStyle = gr; g.fillRect(x, 0, w, H); g.restore(); }
+  };
+  // Draw whichever side is behind the section first.
+  const before = [], after = [];
+  (view.x > xl ? before : after).push(-1); (view.x < xr ? before : after).push(1);
+  before.forEach(shelf); section(); after.forEach(shelf);
+  g.fillStyle = "rgba(230,224,212,.35)";
+  for (const p of SPECKS) { const px = x + ((p[0] * w + t * 5 * p[2]) % w), py = (p[1] * H + t * 3 * p[2]) % H; g.fillRect(px, py, p[2] * 1.7, p[2] * 1.7); }
+  g.restore();
+}
+const shade2 = (c, k) => c.map(v => v * k);
+
+/* Labels */
+function text(str, x, y, size, align, color, serif) {
+  g.font = `${size}px ${serif ? 'Didot,"Bodoni 72","Bodoni MT",Georgia,serif' : '"Avenir Next","Segoe UI","Helvetica Neue",Cantarell,Arial,sans-serif'}`;
+  g.textAlign = align; g.textBaseline = "alphabetic"; g.fillStyle = color; g.fillText(str, x, y);
+}
+function plate(str, cx, y, size) {
+  g.font = `${size}px "Avenir Next","Segoe UI","Helvetica Neue",Cantarell,Arial,sans-serif`;
+  const tw = g.measureText(str).width; g.fillStyle = "rgba(35,40,43,.86)"; g.fillRect(cx - tw / 2 - 14, y - size - 7, tw + 28, size + 19);
+  text(str, cx, y, size, "center", "#f3ecdd");
+}
+function draw(t) {
+  const s = game, bar = Math.max(26, Math.min(44, W * 0.03)), pw = (W - bar) / 2, rx = pw + bar;
+  g.fillStyle = "#15191b"; g.fillRect(0, 0, W, H);
+  drawBoat(s, t, 0, pw); drawSeabed(s, t, rx, pw);
+  g.fillStyle = "#15191b"; g.fillRect(pw, 0, bar, H);
+  if (mode === "menu") return;
+  const left = Math.ceil(s.left), clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
+  text("Boat crew", 20, 40, 27, "left", "#23282b", true);
+  text(clock, pw - 18, 40, 27, "right", left <= 30 ? "#7e2f20" : "#23282b", true);
+  text("Seabed crew", rx + 20, 40, 27, "left", "#f3ecdd", true);
+  text(clock, W - 18, 40, 27, "right", left <= 30 ? "#f3c0a4" : "#f3ecdd", true);
+  if (s.L.help) {                                    // depth dials, easy level only
+    for (let i = 0; i < 2; i++) plate(`${i ? "Blue" : "Red"} end: ${Math.max(0, TOP_Y - s.r[i]).toFixed(1)} m down`, pw * (i ? .75 : .25), H - 22, clamp(pw * .026, 13, 18));
+  }
+  if (s.lock > 0 && s.state === "play") {
+    const bw = Math.min(280, pw * .6), bx = rx + pw / 2 - bw / 2;
+    plate("Locking. Keep holding.", rx + pw / 2, H - 56, 18);
+    g.fillStyle = "rgba(35,40,43,.86)"; g.fillRect(bx, H - 36, bw, 14); g.fillStyle = "#e9c27a"; g.fillRect(bx + 2, H - 34, (bw - 4) * clamp(s.lock / s.L.lock, 0, 1), 10);
+  } else if (s.noteT > 0) plate(s.note, rx + pw / 2, H - 28, 18);
+  else if (s.wait > 0) plate("Clamps resetting", rx + pw / 2, H - 28, 18);
+  if (mode === "play" && countdown > 0) { const n = String(Math.ceil(countdown)); text(n, pw / 2, H * .55, 130, "center", "#f3ecdd", true); text(n, rx + pw / 2, H * .55, 130, "center", "#f3ecdd", true); }
+}
+
+/* ---------- Main loop ---------- */
+let last = performance.now(), spare = 0; const DT = 1 / 120;
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
+  if (mode === "play") {
+    if (countdown > 0) countdown -= dt;
+    else {
+      spare += dt; const input = readInput();
+      while (spare >= DT) { step(game, input, DT); spare -= DT; spaceTap = false; }
+      if (game.justBumped) { game.justBumped = false; sound("bump"); }
+      if (game.state !== "play") finish();
+    }
+  }
+  if (mode !== "menu") draw(now / 1000);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>

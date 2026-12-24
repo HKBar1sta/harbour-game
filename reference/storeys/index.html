@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Storeys</title>
+<meta name="claude:search" content="Storeys is an open-ended 3D building game set on a retrofuturistic Hong Kong hillside in muted colours with fashion-magazine lettering. A person stacks shophouses, towers and walkways, writes neon signs in Chinese or English, furnishes rooms, hides notes, links doors and then walks through it all. A creative sandbox and city builder with no goals or scores.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5.3.1/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/bodoni-moda@5.3.1/500-italic.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jost@5.3.1/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jost@5.3.1/600.css">
+<style>
+:root{color-scheme:light;--ink:#1f2729;--paper:#ead9d1;--soft:#dcc6bd;--line:#c3aaa1;--jade:#2c655d;--clay:#a8503f;--didone:'Bodoni Moda','Noto Serif TC',Didot,serif;--sans:'Jost','Chocolate Classical Sans',Futura,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#c9b3a9;color:var(--ink);font:16px/1.4 var(--sans);overscroll-behavior:none}
+canvas#view{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:crosshair}
+button,input,textarea,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+[hidden]{display:none!important}
+.ui{position:fixed;z-index:2}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="view" tabindex="0" aria-label="The hillside. Click to build, drag to turn the view."></canvas>
+
+<style>
+#mast{left:22px;top:12px;max-width:min(52vw,640px);color:#fbf0e6;text-shadow:0 0 14px rgba(40,34,38,.45)}
+#district{display:block;width:100%;border:0;background:none;padding:0;font:700 clamp(30px,4.6vw,60px)/1.05 var(--didone);letter-spacing:-.02em;text-overflow:ellipsis;border-bottom:1px solid transparent}
+#district:hover,#district:focus{border-color:currentColor;outline:0}
+#sub .btn{color:var(--ink);text-shadow:none}#sub .dark{color:var(--paper)}#sub{margin:2px 0 0;font:500 italic 16px/1.3 var(--didone)}
+#bar{right:14px;top:14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:flex-end;max-width:60vw}
+.seg{display:flex;background:var(--paper);border-radius:3px}
+.seg button,.btn{min-height:44px;padding:0 15px;font-weight:600;font-size:15px;white-space:nowrap}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-radius:3px}
+.btn{background:var(--paper);border-radius:3px}.btn:hover{background:#f3e6df}.btn.dark{background:var(--ink);color:var(--paper)}.btn.dark:hover{background:var(--jade)}
+@media(max-width:760px){#mast{left:14px;top:58px;max-width:70vw}#sub{font-size:14px}#bar{left:8px;right:8px;top:8px;max-width:none;flex-wrap:nowrap;gap:5px;justify-content:space-between}.seg button,#bar .btn{padding:0 9px;font-size:14px}}
+@media(max-width:400px){.seg button,#bar .btn{padding:0 7px;font-size:13px}}
+</style>
+<header id="mast" class="ui"><input id="district" maxlength="30" aria-label="District name" autocomplete="off" spellcheck="false"><p id="sub"></p></header>
+<div id="bar" class="ui">
+  <div class="seg" role="group" aria-label="Mode"><button id="mBuild" aria-pressed="true">Build</button><button id="mWalk" aria-pressed="false">Walk</button></div>
+  <div class="seg" role="group" aria-label="Time of day" id="times"><button aria-pressed="false">Day</button><button aria-pressed="true">Dusk</button><button aria-pressed="false">Night</button></div>
+  <button class="btn" id="bCover">Cover</button><button class="btn" id="bShare">Share</button><button class="btn" id="bHelp" aria-label="How to play">?</button>
+</div>
+
+<style>
+#rail{left:14px;top:50%;transform:translateY(-58%);display:grid;gap:4px;background:var(--paper);border-radius:3px;padding:4px}
+#rail button{width:76px;min-height:42px;font-weight:600;font-size:14px;border-radius:2px;display:grid;place-items:center;line-height:1.1}
+#rail button:hover{background:var(--soft)}#rail button[aria-pressed=true]{background:var(--ink);color:var(--paper)}#rail button:disabled{opacity:.35;cursor:default}
+#rail hr{width:100%;border:0;border-top:1px solid var(--line);margin:2px 0}
+#dock{left:0;right:0;bottom:0;background:rgba(234,217,209,.985);padding:8px 18px max(10px,env(safe-area-inset-bottom))}
+#dockTop{display:flex;gap:18px;align-items:center;justify-content:space-between}
+#groups{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none}
+#groups button{font:700 23px/44px var(--didone);opacity:.5;white-space:nowrap}#groups button[aria-pressed=true]{opacity:1;border-bottom:3px solid var(--ink);line-height:41px}
+#colours{display:flex;gap:3px;overflow-x:auto;scrollbar-width:none;padding:3px}
+#colours button{flex:none;width:30px;height:34px;border-radius:2px}#colours button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+#parts{display:flex;gap:4px;overflow-x:auto;padding-top:6px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+#parts button{flex:none;width:92px;padding:2px 2px 6px;font-size:13.5px;line-height:1.15;border-radius:3px;text-align:center}
+#parts img{display:block;width:72px;height:64px;object-fit:contain;margin:0 auto 1px;pointer-events:none}
+#parts button:hover{background:var(--soft)}#parts button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+@media(max-width:760px){
+ #rail{left:0;right:0;top:auto;bottom:var(--dock,190px);transform:none;display:flex;overflow-x:auto;border-radius:0;scrollbar-width:none;border-bottom:1px solid var(--line)}#rail button{flex:none;width:auto;padding:0 12px;min-height:44px}#rail hr{display:none}
+ #dock{padding:4px 10px max(8px,env(safe-area-inset-bottom))}#dockTop{flex-direction:column;align-items:stretch;gap:2px}#groups button{font-size:20px}#colours button{width:34px;height:36px}#parts button{width:80px}#parts img{width:60px;height:54px}
+}
+</style>
+<nav id="rail" class="ui" aria-label="Tools"></nav>
+<section id="dock" class="ui" aria-label="Pieces"><div id="dockTop"><div id="groups"></div><div id="colours" role="group" aria-label="Colour"></div></div><div id="parts"></div></section>
+
+<style>
+#side{right:14px;top:74px;width:min(330px,calc(100vw - 28px));max-height:calc(100% - 300px);overflow:auto;background:var(--paper);border-radius:3px;padding:16px 18px 18px}
+#side h2,dialog h2{margin:0 0 8px;font:700 30px/1.05 var(--didone)}
+#side label,dialog label{display:block;margin:12px 0 4px;font-weight:600;font-size:14.5px}
+#side input[type=text],#side textarea,#side select,dialog textarea{width:100%;border:1px solid var(--ink);border-radius:2px;background:#f6ece6;padding:10px;font-size:16px;min-height:44px}
+textarea{resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:4px}.chips button{min-height:44px;padding:0 11px;background:var(--soft);border-radius:2px;font-size:17px}.chips button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.sw button{width:32px;min-height:36px;padding:0}.sw button[aria-pressed=true]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink)}
+#side .row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.close{position:absolute;right:6px;top:6px;width:44px;height:44px;font-size:24px}
+.ok{background:var(--ink);color:var(--paper);min-height:44px;padding:0 16px;font-weight:600;border-radius:3px}.ok:hover{background:var(--jade)}.plain{min-height:44px;padding:0 14px;border:1px solid var(--ink);font-weight:600;border-radius:3px}.plain:hover{background:var(--soft)}
+@media(max-width:760px){#side{left:8px;right:8px;top:56px;width:auto;max-height:calc(100% - var(--dock,190px) - 116px)}}
+dialog{border:0;border-radius:4px;background:var(--paper);color:var(--ink);padding:26px 28px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px)}
+dialog::backdrop{background:rgba(31,39,41,.55)}dialog p{margin:8px 0;max-width:60ch}dialog .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+claude-share{--claude-color:#1f2729;--claude-background:#dcc6bd;--claude-radius:3px;--claude-height:44px}
+#coverPic{display:block;margin:0 auto;max-width:100%;max-height:min(64vh,720px)}
+#keys{display:grid;grid-template-columns:auto 1fr;gap:5px 16px;margin:12px 0;font-size:15.5px}#keys b{font-weight:600}
+</style>
+<aside id="side" class="ui" hidden aria-live="polite"></aside>
+
+<style>
+#cross{left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px rgba(31,39,41,.7);pointer-events:none}
+#card{left:50%;bottom:120px;transform:translateX(-50%);width:min(460px,calc(100vw - 28px));background:#f4e9e2;padding:22px 26px;font:500 italic 20px/1.4 var(--didone);box-shadow:0 10px 0 -4px rgba(31,39,41,.18);pointer-events:none;overflow-wrap:anywhere;white-space:pre-wrap}
+#act{left:50%;bottom:44px;transform:translateX(-50%);background:var(--ink);color:var(--paper);min-height:52px;padding:0 24px;font-weight:600;font-size:17px;border-radius:3px;max-width:calc(100vw - 190px)}
+#stick{left:26px;bottom:30px;width:116px;height:116px;border-radius:50%;background:rgba(234,217,209,.55);touch-action:none}#stick i{position:absolute;left:36px;top:36px;width:44px;height:44px;border-radius:50%;background:var(--ink)}
+#jump{right:26px;bottom:44px;width:76px;height:76px;border-radius:50%;background:rgba(234,217,209,.8);font-weight:600}
+#hint{left:50%;bottom:16px;transform:translateX(-50%);color:#fff;text-shadow:0 1px 3px #1f2729,0 0 2px #1f2729;font-size:15px;pointer-events:none;white-space:nowrap;margin:0}
+#toast{left:50%;top:84px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:11px 18px;border-radius:3px;font-weight:600;pointer-events:none;opacity:0;transition:opacity .25s;max-width:calc(100vw - 32px);text-align:center;z-index:5}#toast.on{opacity:1}@media(max-width:760px){#toast{top:auto;bottom:calc(var(--dock,190px) + 62px)}.walking #toast{bottom:170px}}
+#wait{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#dcc0b2;z-index:9;transition:opacity .5s}#wait b{font:700 clamp(64px,15vw,170px)/.95 var(--didone);letter-spacing:-.04em}#wait span{font:500 italic 22px var(--didone);margin-top:10px}#wait.off{opacity:0;pointer-events:none}
+.walking #rail,.walking #dock{display:none}
+</style>
+<div id="cross" class="ui" hidden></div><div id="card" class="ui" hidden></div><button id="act" class="ui" hidden></button>
+<div id="stick" class="ui" hidden><i></i></div><button id="jump" class="ui" hidden>Jump</button><p id="hint" class="ui" hidden></p>
+<div id="toast" class="ui" role="status"></div>
+
+<dialog id="dHelp"><button class="close" aria-label="Close">×</button><h2>Build upwards. Write on everything.</h2>
+<p>There is nothing to win. Stack buildings on the hill, letter their signs, furnish the rooms inside, then walk through what you made.</p>
+<p><b>Pieces notice each other.</b> A shophouse by a walkway opens a shop. Rooms across a narrow gap string up washing. A building in mid-air grows legs. A slim ribbon tower four storeys or taller grows something on top.</p>
+<p><b>Every building piece is a room.</b> Choose Go in, then click one. Inside you can add furniture, notes, and doors that lead to any other room in the district.</p>
+<div id="keys"></div></dialog>
+<dialog id="dShare"><button class="close" aria-label="Close">×</button><h2 id="shareH">Pass it on</h2><p id="shareP"></p>
+<label for="codeOut" id="codeL">Your district as a code</label><textarea id="codeOut" rows="3" readonly></textarea><div class="row"><button class="ok" id="copyCode">Copy code</button><button class="plain" id="saveFile">Save as a file</button></div>
+<label for="codeIn">Open a code from a friend</label><textarea id="codeIn" rows="3" placeholder="STOREYS-DISTRICT-…"></textarea><div class="row"><button class="ok" id="openCode">Open code</button><button class="plain" id="openFile">Open a file</button><input type="file" id="fileIn" accept=".txt,.storeys,text/plain" hidden></div>
+<div class="row" id="freshRow"><button class="plain" id="fresh">Start with an empty hillside</button><button class="plain" id="again">Bring back the first district</button></div><p id="shareMsg" role="status"></p><div id="linkRow" class="row"><claude-share></claude-share></div></dialog>
+<dialog id="dCover"><button class="close" aria-label="Close">×</button><h2>Your cover</h2><canvas id="coverPic" width="1200" height="1600" aria-label="Magazine cover of your district"></canvas><div class="row"><button class="ok" id="saveCover">Save picture</button><button class="plain" id="nextCover">Change the layout</button></div><p id="coverMsg" role="status"></p></dialog>
+
+<div id="wait"><b>Storeys</b><span id="waitT">Putting up the scaffolding</span></div>
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script src="core.js"></script><script src="build.js"></script><script src="sample.js"></script><script src="scene.js"></script><script src="play.js"></script>
+</body></html>
