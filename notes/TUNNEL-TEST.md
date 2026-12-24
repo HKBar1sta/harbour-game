@@ -5,13 +5,15 @@
 ## How it works
 - One laptop, split screen, with a folder held along the middle. Two or four players.
 - **Boat crew (left half):** see the ropes and incoming swells. They never see the section or the slot.
-- **Seabed crew (right half):** see the section, slot and rocks. They never see swells coming. They face the boat, so left and right are reversed.
-- **Controls:** W/S and Up/Down raise and lower each end. A/D and Left/Right pull sideways. Hold Space to lock. Esc pauses and M turns sound on or off.
+- **Seabed crew (right half):** see the section, slot and rocks. They never see swells coming. They face the boat, so left and right are reversed. The section and the seabed are drawn cut open, so the road shows the gap being filled.
+- **Controls:** W/S and Up/Down raise and lower each end. A/D and Left/Right pull sideways. Two players: hold Space to lock. Four players: one seabed player holds Space, the other Enter. Both must press within a second of each other and keep holding. A clamp held alone for longer springs open and must be pressed again. Esc pauses and M turns sound on or off.
 - A round lasts 3 minutes. Nothing is destroyed and there are no points.
 - A failed lock costs 3 seconds. Without this, the seabed crew could hold Space and never ask about swells.
 - Easy adds matching rope colours and depth dials.
 
-It's one file with no outside downloads. The difficulty numbers are in the block marked `SETTINGS`, near the top of the script. The movement rules are in `step()` and don't depend on the drawing.
+The evening darkens as time runs out. That's only for looks: it doesn't change the difficulty.
+
+It's one page plus one font, both on our own site, with no outside downloads. The font is Bodoni Moda (SIL Open Font License, in `docs/fonts/`). The difficulty numbers are in the block marked `SETTINGS`, near the top of the script. The movement rules are in `step()` and don't depend on the drawing.
 
 ## Checked on 24 December 2026
 | What | Result |
@@ -27,7 +29,9 @@ It's one file with no outside downloads. The difficulty numbers are in the block
 
 Three keyboard bugs were found and fixed on the same day. Arrow keys used in the keyboard check could change a choice made with the mouse. Tapping Space during the countdown counted as a failed lock. Pressing Space and Esc together could do the same after a pause.
 
-**Simulated crews**, 150 rounds for each setting:
+The polish round and the two clamps were checked the same way in Firefox, WebKit and Trivalent, including a full four-player win with both clamps. The two-player rules gave the same result as before at every step of 24 simulated rounds. A simulated crew of four won as often with two clamps as with one: 40, 40 and 19 rounds of 40 on Easy, Normal and Hard. Not tested: how the clamp sounds sound, and six keys held on a real keyboard.
+
+**Simulated crews**, first version, 150 rounds for each setting:
 
 | Level | Wins, 0.6 s reactions | Wins, 1.5 s reactions |
 |---|---|---|
@@ -40,8 +44,11 @@ These show that each level can be won. They don't predict how people will do. Ea
 ## What to watch for
 - **Pass:** people laugh and ask for another go without being prompted.
 - **Fail:** quiet concentration. It works as a puzzle but not as the weekend game.
-- **Fourth player:** only one person on the seabed crew has a key to press. The other may get bored.
+- **Fourth player:** each seabed player now has a clamp. Do they count down out loud, or does one person end up pressing both keys?
+- **Swells:** they're easier to see than in the first version. Is the boat crew's job now too easy?
 - **Keyboard:** some laptops ignore keys when too many are held. The menu has a check for this.
 
 ## What happened when we played
-Not played yet. Add the date, who sat where (no names), when people laughed and when it dragged.
+**24 December 2026, the first version** (one clamp, the old look), on the live site. The owner's words: "They said it was fun, but too easy (even on hard mode). There needs to be some elements of chaos for it to be fun."
+
+Not known yet: which levels were played and how often, who sat where, when people laughed, when it dragged, and whether the fourth player had enough to do. The version with two clamps hasn't been played.
