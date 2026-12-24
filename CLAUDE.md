@@ -3,6 +3,7 @@
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Read first
+- `notes/STATUS.md` (top entry) and `notes/NEXT-prompt.md`: where the work stands and what comes next
 - `notes/GAME-DIRECTION.md`: what's decided, what's only suggested and what's open
 - `notes/STOREYS-NOTES.md`: what the older code could offer
 - `notes/TUNNEL-TEST.md`: how the current test works and what has been checked
