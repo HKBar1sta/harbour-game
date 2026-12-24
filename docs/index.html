@@ -53,6 +53,7 @@
   .card{background:var(--paper);padding:24px;max-width:448px;width:100%;max-height:100%;overflow:auto}
   .card ul{padding-left:20px;margin:0 0 16px}.card li{font-size:1.0625rem;line-height:1.45;margin-bottom:8px}
   .card b{font-weight:600}
+  #endTitle{outline:0}
   .card p+.opts,.card p+button{margin-top:16px}
 </style>
 </head>
@@ -104,7 +105,7 @@
 
 <div id="end" class="screen">
   <div class="half whole"><div class="card">
-    <h2 id="endTitle"></h2>
+    <h2 id="endTitle" tabindex="-1"></h2>
     <p id="endStory" class="story"></p>
     <p id="endText"></p>
     <div class="opts"><button id="again"></button><button id="toMenu" class="quiet">Change settings</button></div>
@@ -143,7 +144,8 @@ const SLOT = 2.5;                       // depth of the slot
 const START_Y = 10.5, TOP_Y = 11.5, SWELL_TIME = 3.2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const rnd = (a, b) => a + Math.random() * (b - a);
-const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const lessMotion = matchMedia("(prefers-reduced-motion: reduce)"); let reduceMotion = lessMotion.matches;
+lessMotion.addEventListener("change", e => { reduceMotion = e.matches; });
 
 /* ---------- The simulation. Knows nothing about drawing. ---------- */
 function newRound(levelName, players) {
@@ -203,8 +205,8 @@ function twoKeys(s, input, dt) {
   const spring = note => { for (const c of s.clamps) if (c.pressed) { c.on = false; c.sprung = true; } s.clunk = "sprung"; if (note) say(s, note); };
   const wereOn = s.clamps.every(c => c.on);
   s.clamps.forEach((c, i) => {
-    const fresh = input.clamps[i] && (!c.pressed || !!(input.fresh && input.fresh[i]));
-    c.pressed = !!input.clamps[i];
+    const tapped = !!(input.fresh && input.fresh[i]), held = tapped || !!input.clamps[i], fresh = held && (tapped || !c.pressed);
+    c.pressed = held;
     if (!c.pressed) c.on = c.sprung = false;
     else if (fresh && !c.on) {
       c.on = s.wait === 0; c.sprung = !c.on; c.alone = 0;
@@ -323,7 +325,7 @@ addEventListener("keydown", e => {
   // With four players a clamp needs a new press: a key still held from the countdown or a pause doesn't count.
   const stale = i >= 0 && mode === "play" && game.players === 4 && (e.repeat || countdown > 0);
   if (mine && !stale) { down.add(e.code); if (i >= 0 && mode === "play" && countdown <= 0) fresh[i] = true; if (mode === "menu") showKeys(); }
-  if (e.code === "Enter" && $("end").classList.contains("on")) {
+  if ((e.code === "Enter" || e.code === "NumpadEnter") && $("end").classList.contains("on")) {
     if (e.repeat || performance.now() - cardAt < CARD_WAIT) e.preventDefault();   // also stops it pressing a focused button
     else if (!onControl) $("again").click();
   }
@@ -387,11 +389,11 @@ function briefing() {
 const clearKeys = () => { down.clear(); fresh = [false, false]; };
 function play() { mode = "play"; countdown = 3; clearKeys(); show(""); document.activeElement.blur(); }
 function retry() { game = newRound(game.level, game.players); play(); }
-function pause() { mode = "pause"; endCard("Paused", "Nothing moves until you carry on.", "Carry on"); }
+function pause() { mode = "pause"; endCard("Paused", "The clock has stopped, and so has the section.", "Carry on"); }
 function resume() { mode = "play"; clearKeys(); if (game.players === 4) openClamps(game); show(""); document.activeElement.blur(); last = performance.now(); }
 function endCard(title, text, button, story = "") {
   $("endTitle").textContent = title; $("endStory").textContent = story; $("endStory").hidden = !story; $("endText").textContent = text; $("again").textContent = button;
-  cardAt = performance.now(); show("end");
+  cardAt = performance.now(); show("end"); $("endTitle").focus();   // so a screen reader says it, and Tab goes to the buttons next
 }
 // What the win card says, by how many sections are down. The last line serves for all the rest.
 const STORY = ["The first section is down. It's a short tunnel, but it points at the other shore.",
@@ -402,7 +404,7 @@ function finish() {
   if (game.state === "won") {
     laid++; mode = "over"; sound("won");
     const s = Math.round(game.t);
-    setTimeout(() => { if (mode === "over") { endCard("Locked in", `That took ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}. A light now burns on the water for each section you've laid: ${laid} so far.`, "Lay the next one", STORY[Math.min(laid, STORY.length) - 1]); } }, 1300);
+    setTimeout(() => { if (mode === "over") { endCard("Locked in", `That took ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}. ${laid > 12 ? `You've laid ${laid} sections so far.` : `A light now burns on the water for each section you've laid: ${laid} so far.`}`, "Lay the next one", STORY[Math.min(laid, STORY.length) - 1]); } }, 1300);
   } else {
     mode = "over"; sound("lost");
     endCard("Out of time", "The weather is closing in, so the boats are heading home. The section is safe, and you can go straight back out.", "Try again");
@@ -419,13 +421,14 @@ $("toMenu").onclick = () => { mode = "menu"; down.clear(); showKeys(); show("men
 const cv = $("c"), g = cv.getContext("2d");
 let W = 0, H = 0, drawnAt = 0;
 const shores = {};   // the painted skylines, one for each size it's seen at
+const tooSmall = () => W < 320 || H < 200;   // no room to play: nothing is drawn and no time passes
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 1.5);
   for (const k in shores) delete shores[k];
   drawnAt = 0;                                          // changing the size wipes the picture, so draw again at once
   W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
 }
-addEventListener("resize", resize); resize();
+addEventListener("resize", () => { resize(); if (mode === "play" && tooSmall()) pause(); }); resize();
 
 let view;   // {x,y,z,dir,f,ox,oy}
 const NEAR = 0.4;
@@ -510,8 +513,9 @@ const PALE_CLOUDS = [1, 2, 3].map(i => brushCloud(i, [238, 218, 190])), DARK_CLO
 const SHORE = { half: 200, top: 56, foot: 5, z: 112 };
 const HILLS = [{ base: 28, tall: 10, wave: 27, seed: 2 }, { base: 20, tall: 9, wave: 21, seed: 5 }, { base: 11, tall: 7, wave: 17, seed: 9 }];
 const ridge = (h, x) => h.base + h.tall * [[1, .5], [2.3, .34], [5.1, .16], [11, .07], [23, .03]].reduce((y, [f, a]) => y + a * Math.sin(x / h.wave * f + h.seed * f), 0);
+const shoreScale = u => Math.min(devicePixelRatio || 1, 1.5, 6000 / (SHORE.half * 2 * u));   // a very large screen must not eat the memory
 function paintShore(u, night) {
-  const S = SHORE, k = pad(S.half * 2 * u, (S.top + S.foot) * u, Math.min(devicePixelRatio || 1, 1.5));
+  const S = SHORE, k = pad(S.half * 2 * u, (S.top + S.foot) * u, shoreScale(u));
   k.scale(u, -u); k.translate(S.half, -S.top); k.lineCap = "round";            // from here on: metres, up is up
   HILLS.forEach((h, n) => {
     const tone = night ? [[66, 76, 82], [54, 64, 70], [44, 54, 60]][n] : [[150, 146, 138], [122, 128, 126], [98, 112, 114]][n];
@@ -563,7 +567,8 @@ function drawSky(s, t, x, w, clear) {
 }
 function paintSky(c, k, drift, w, h, hz, clear) {
   const fill = c.createLinearGradient(0, 0, 0, hz), zenith = mix([78, 100, 111], [38, 48, 56], k), glow = mix([238, 198, 152], [122, 106, 98], k);
-  fill.addColorStop(0, css(zenith)); fill.addColorStop(clear / hz, css(mix(zenith, glow, 0.1))); fill.addColorStop(0.35 + 0.65 * clear / hz, css(mix(zenith, glow, 0.6))); fill.addColorStop(1, css(glow));
+  const low = Math.min(1, clear / hz);                    // a very short window has no room below the lettering
+  fill.addColorStop(0, css(zenith)); fill.addColorStop(low, css(mix(zenith, glow, 0.1))); fill.addColorStop(0.35 + 0.65 * low, css(mix(zenith, glow, 0.6))); fill.addColorStop(1, css(glow));
   c.fillStyle = fill; c.fillRect(0, 0, w + 1, h + 1);
   const wide = Math.max(w, 700);
   const cloud = (img, i, y, size, speed, alpha) => {
@@ -576,8 +581,9 @@ function paintSky(c, k, drift, w, h, hz, clear) {
 }
 // Slides as the boat moves, so you can tell you're moving.
 function drawShore(s) {
-  const S = SHORE, u = view.f / (S.z - view.z), key = u.toFixed(3), k = evening(s);
-  const art = shores[key] || (shores[key] = { dusk: paintShore(u, false), night: paintShore(u, true), now: pad(S.half * 2 * u, (S.top + S.foot) * u, Math.min(devicePixelRatio || 1, 1.5)), k: -1 });
+  const S = SHORE, u = view.f / (S.z - view.z), key = u.toFixed(3), k = evening(s), kept = Object.keys(shores);
+  if (!shores[key] && kept.length > 1) for (const old of kept) delete shores[old];      // the title's and the round's are enough
+  const art = shores[key] || (shores[key] = { dusk: paintShore(u, false), night: paintShore(u, true), now: pad(S.half * 2 * u, (S.top + S.foot) * u, shoreScale(u)), k: -1 });
   if (art.k !== k) {
     const c = art.now, { width, height } = c.canvas; art.k = k;
     c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, width, height); c.drawImage(art.dusk, 0, 0); c.globalAlpha = k; c.drawImage(art.night, 0, 0); c.globalAlpha = 1;
@@ -679,7 +685,7 @@ function drawBoat(s, t, x, w) {
   g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip();
   const heave = s.heave || [0, 0], calm = reduceMotion ? 0.15 : 1;
   const roll = clamp((heave[1] - heave[0]) * 0.045, -0.09, 0.09) * calm + Math.sin(t * 0.5) * 0.008 * calm;
-  const rise = (heave[0] + heave[1]) / 2 * 0.35 * calm + s.bump * Math.sin(t * 45) * 0.05 * calm;
+  const rise = (heave[0] + heave[1]) / 2 * 0.35 * calm + s.bump * Math.sin(t * 45) * (reduceMotion ? 0 : 0.05);
   view = { x: 0, y: 4.1 + rise, z: -7, dir: 1, f: Math.min(w * 0.78, H * 0.75), ox: x + w / 2, oy: H * 0.36 };
   drawSky(s, t, x, w, 56);
   g.translate(view.ox, view.oy); g.rotate(roll); g.translate(-view.ox, -view.oy); g.lineCap = "round";
@@ -792,7 +798,10 @@ function clockText(str, right, y, size, color) {
 }
 // Words on a dark plate, broken into lines that fit. y is the last line's. Returns the plate's top.
 function plate(str, cx, y, size, room) {
-  g.font = `${size}px ${SANS}`; const lines = [""];
+  g.font = `${size}px ${SANS}`;
+  const longest = Math.max(...str.split(" ").map(q => g.measureText(q).width));
+  if (longest > room - 28) { size *= (room - 28) / longest; g.font = `${size}px ${SANS}`; }   // a word that can't fit is set smaller
+  const lines = [""];
   for (const word of str.split(" ")) {
     const longer = (lines.at(-1) + " " + word).trim();
     if (lines.at(-1) && g.measureText(longer).width > room - 28) lines.push(word); else lines[lines.length - 1] = longer;
@@ -814,16 +823,21 @@ function clampLabels(s, x, w) {
     const words = s.noteT > 0 ? s.note : s.wait > 0 ? "Clamps resetting" : "";
     if (words) top = plate(words, cx, H - 28, size, room);
   }
-  s.clamps.forEach((c, i) => {
+  if (mode !== "brief") s.clamps.forEach((c, i) => {          // the briefing card would cut them in half
     const words = c.sprung ? "Let go" : CLAMP[s.players === 4 ? i : 0], p = scr(cam([postX(s, i), -.35, FRONT + .3]));
-    g.font = `${size}px ${SANS}`; const kw = g.measureText(words).width + 20, kh = size + 14;
-    const kx = clamp(p[0] - kw / 2, x + 8, x + w - 8 - kw), ky = Math.min(p[1], top - kh - 8);
+    let size = 18 * em; g.font = `${size}px ${SANS}`;
+    const wide = g.measureText(words).width, half = w / 2 - 32; if (wide > half) { size *= half / wide; g.font = `${size}px ${SANS}`; }
+    const kw = Math.min(wide, half) + 20, kh = size + 14;
+    const kx = clamp(p[0] - kw / 2, i ? cx + 4 : x + 8, Math.max(i ? cx + 4 : x + 8, (i ? x + w - 8 : cx - 4) - kw)),   // each keeps to its own side
+      ky = Math.min(p[1], top - kh - 8);
     g.fillStyle = c.on ? css(LAMP) : c.sprung ? "#23282b" : "#e6e0d4"; g.fillRect(kx, ky, kw, kh);
     g.strokeStyle = c.sprung ? "#e6e0d4" : "#23282b"; g.lineWidth = 1.5; g.strokeRect(kx, ky, kw, kh);
     text(words, kx + kw / 2, ky + size + 4, size, "center", c.sprung ? PALE : "#23282b");
   });
 }
 function draw(t) {
+  if (tooSmall()) return;
+  if (reduceMotion) t = 0;                              // everything that only drifts stands still; swells keep their own time
   if (mode === "menu") { drawTitle(t); return; }
   em = parseFloat(root.fontSize) / 16;
   const s = game, bar = Math.max(26, Math.min(44, W * 0.03)), pw = (W - bar) / 2, rx = pw + bar;
@@ -838,14 +852,18 @@ function draw(t) {
     for (let i = 0; i < 2; i++) plate(`${i ? "Blue" : "Red"} end: ${Math.max(0, TOP_Y - s.r[i]).toFixed(1)} m down`, pw * (i ? .75 : .25), H - 22, clamp(pw * .026, 13, 18) * em, pw / 2 - 8);
   }
   g.save(); g.beginPath(); g.rect(rx, 0, pw, H); g.clip(); clampLabels(s, rx, pw); g.restore();   // never onto the boat crew's half
-  if (mode === "play" && countdown > 0) for (const x of [0, rx]) text(String(Math.ceil(countdown)), x + pw / 2, H * .55, 130, "center", PALE, true);
+  if (mode === "play" && countdown > 0) for (const x of [0, rx]) {
+    g.fillStyle = "rgba(35,40,43,.72)"; const n = Math.min(130, pw * .6); g.fillRect(x + pw / 2 - n * .54, H * .55 - n * .91, n * 1.08, n * 1.15);
+    text(String(Math.ceil(countdown)), x + pw / 2, H * .55, n, "center", PALE, true);
+  }
 }
 
 /* ---------- Main loop ---------- */
 let last = performance.now(), spare = 0; const DT = 1 / 120;
 function frame(now) {
+  requestAnimationFrame(frame);                         // asked for first, so a fault in one picture can't stop the game
   const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now;
-  if (mode === "play") {
+  if (mode === "play" && !tooSmall()) {
     if (countdown > 0) countdown -= dt;
     else {
       spare += dt;
@@ -857,7 +875,6 @@ function frame(now) {
   }
   // The title moves slowly, so it's drawn about 15 times a second and leaves the computer free to answer keys.
   if (mode !== "menu" || now - drawnAt > 60) { draw(now / 1000); drawnAt = now; }
-  requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 </script>

@@ -2,6 +2,34 @@
 
 Newest entry first. This file is public: nothing personal goes in it.
 
+## 24 December 2026: Stage 0, polish round and two clamps
+
+**Asked:** "one more feature/visual polish round and finish the pull requests before I demonstrate the site". Then: "add some story on the purpose of this activity". Then: "the artwork for the tunnel doesn't make it look like it's a tunnel; make the drawing clearer".
+
+**Done**
+- Pull requests 1 and 2 merged by Claude, at the owner's choice. The live page then matched `main`.
+- Pull request 3 (`stage-0-polish`): title screen over the harbour; new skyline, sky, sea and an evening that darkens as time runs out; the section and seabed drawn as a tunnel with a road through it; two clamps for four players; a short story on the title, win and lose screens; one bundled font. **The owner plays it, then merges it.**
+
+**Decided by the owner**
+- "Polish this look", "Two clamps", "Merge 1 and 2, I'll try 3" (options worded by Claude).
+- The two clamps are for this test. They aren't in "Decided" in `GAME-DIRECTION.md`.
+
+- After playing the first version with friends: it was "fun, but too easy (even on hard mode)", and the game should go "strongly in the cooperative chaos angle", towards "a Big Walk-type, limited communication and exploration game". Recorded in `GAME-DIRECTION.md`. To be done in a new session.
+- "Short route (publish first). Continue to work on flaws, though."
+
+**Checked and not checked:** see `notes/TUNNEL-TEST.md`. Codex reviewed the plan and the code; no High finding is open. The last two small edits (nothing runs in a window under 320 by 200) were tested, not reviewed again. The Fable reviewer read the plan, but not the story or the tunnel drawing, which came later.
+
+**Known flaws and work not done**
+- The three design and ease-of-use reviews (a fresh reviewer, Codex on the design, a walk-through) haven't been run, so this design isn't reported as meeting the design standard. No lessons note has been written.
+- "Seabed crew" and its clock drop below 3 to 1 contrast for a moment when a rope or a speck passes behind them.
+- The first painting of the skyline takes about 0.6 seconds in software drawing, as the briefing opens.
+- Clamp state isn't spoken by a screen reader.
+
+**Open**
+- The story's wording is Claude's draft. The title story uses only what's in "Decided"; the lines after each round are new.
+- Swells are two to four times clearer than in the version that was already too easy, so this one may be easier still. Tunnel fit is also easier to judge.
+- AZERTY keyboards, the 13th light, whether the browser tests go in the repo, and what `CLAUDE.md` says about the owner: as in the entry below.
+
 ## 24 December 2026: Stage 0, the tunnel test is online
 
 **Asked:** "Get the tunnel test in docs/index.html safely online", for Stage 0 only: "Don't redesign it. Fix only real bugs". Then `/init`, to improve `CLAUDE.md`.

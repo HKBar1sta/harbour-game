@@ -39,7 +39,9 @@ python3 -m http.server -d reference/storeys 8001    # Storeys; needs internet fo
 **`docs/index.html`, the tunnel test.** One file, in this order: `SETTINGS`, simulation, keyboard, sound, screens, drawing, main loop.
 - `newRound()` makes the whole state of a round as one object. `step(state, input, dt)` moves it on, 120 times a second, and never draws. `draw()` only reads it. To test the rules, call `step()` with made-up input.
 - `mode` (`menu`, `brief`, `play`, `pause`, `over`) decides what keys do and whether time runs. `game` is the current round. Both can be read from the browser console.
-- Keys are read by position (`e.code`), and held keys live in the `down` set. `spaceTap` catches a Space press shorter than one frame. Anything that starts or resumes play must clear both.
+- Keys are read by position (`e.code`), and held keys live in the `down` set. `fresh` marks a new press of a clamp key, even one shorter than a frame, and is used by one step only. Anything that starts or resumes play must clear both with `clearKeys()`.
+- Locking: `oneKey()` is the two-player rule and `twoKeys()` the four-player one. The two key codes are in `SETTINGS.clampKeys`.
+- The skyline and sky are painted to off-screen canvases and reused. Drawing never calls `Math.random`, and nothing on the seabed half or in the sound may hint at a swell.
 - There's no 3D library. `poly()` and `box()` project onto a 2D canvas, and each half of the screen sets its own `view` first. The seabed view faces the other way, which is why its left and right are swapped.
 
 **`reference/storeys/`.** Classic scripts sharing global names, so the load order in its `index.html` matters: `core.js` (world data, undo, saving; no drawing), `build.js` (`mesh()` turns cells into shapes), `sample.js` (starting city), `scene.js` (redraws changed areas), `play.js` (tools, camera, walking, panels). Placing, erasing and painting go through `setCell`, which also records the undo step. Undo, loading and live sign typing skip it, but every change ends in `onChange`, which `scene.js` uses to decide what to redraw.

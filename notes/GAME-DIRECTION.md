@@ -45,6 +45,13 @@ Last updated: 24 December 2026. This is not final. Playing the tunnel test may c
 **First version**
 - It's ready to share when the four can hang out, talk and play games in it as they do in real life.
 
+**Direction after the first play, 24 December 2026** (the owner's words)
+- "There needs to be some elements of chaos for it to be fun."
+- The owner pitched the game to a friend as "a Big Walk-type, limited communication and exploration game", and the friend "seemed much more interested in the game after that. These are the directions to build towards."
+- "I think this is a clear "go" signal to proceed strongly in the cooperative chaos angle."
+
+What this changes in the lists above and below isn't worked out yet.
+
 ## Suggested by Claude, not agreed
 - **Weekday, 10 to 20 minutes:** make one part for the weekend's tunnel section, build freely for as long as you like, then send one short radio message. If someone misses a week, the section still goes ahead.
 - **Reclaimed land has a purpose:** it holds the yard where tunnel sections are built.
@@ -59,7 +66,7 @@ Last updated: 24 December 2026. This is not final. Playing the tunnel test may c
 **Dropped:** "Typhoon Signal", a weekend storm game. It clashes with calm weekends.
 
 ## Still open
-1. Is the tunnel job fun? The test should answer this.
+1. Is the tunnel job fun? First answer: yes, but too easy, even on Hard, and it needs chaos. What kind of chaos is open.
 2. What happens on a weekday, in 10 to 20 minutes?
 3. What place does each person run in the city?
 4. Which two reasons to keep playing would really work?
