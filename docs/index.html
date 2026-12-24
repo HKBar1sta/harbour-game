@@ -6,10 +6,12 @@
 <meta name="robots" content="noindex">
 <title>Tunnel test</title>
 <style>
+  /* Bodoni Moda, SIL Open Font License: see fonts/OFL.txt */
+  @font-face{font-family:"Bodoni Moda";src:url("fonts/BodoniModa-latin.woff2") format("woff2");font-weight:400 700;font-display:swap}
   :root{
-    --ink:#23282b; --paper:#e6e0d4; --paper2:#d8d0c0; --muted:#6a6b66;
-    --brick:#a5523f; --slate:#3f6478; --lamp:#e9c27a;
-    --serif:"Didot","Bodoni 72","Bodoni MT","Playfair Display",Georgia,"Times New Roman",serif;
+    --ink:#23282b; --paper:#e6e0d4; --muted:#595a56;
+    --brick:#a5523f; --lamp:#e9c27a;
+    --serif:"Bodoni Moda","Didot","Bodoni 72","Bodoni MT",Georgia,"Times New Roman",serif;
     --sans:"Avenir Next","Segoe UI","Helvetica Neue",Cantarell,Arial,sans-serif;
   }
   *{box-sizing:border-box}
@@ -17,65 +19,73 @@
   canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
   .screen{position:fixed;inset:0;overflow:auto;display:none}
   .screen.on{display:block}
-  #menu{background:var(--paper)}
-  .wrap{max-width:860px;margin:0 auto;padding:clamp(20px,4.5vh,52px) 24px 32px}
-  h1{font-family:var(--serif);font-weight:400;font-size:clamp(40px,7vw,76px);line-height:1;margin:0 0 14px}
-  h2{font-family:var(--serif);font-weight:400;font-size:26px;margin:0 0 8px}
-  p{font-size:17px;line-height:1.5;margin:0 0 12px;max-width:62ch}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:20px 0;border-top:1px solid var(--ink);padding-top:18px}
-  @media(max-width:680px){.cols{grid-template-columns:1fr}}
-  fieldset{border:0;padding:0;margin:0 0 14px}
-  legend{font-size:15px;color:var(--muted);padding:0;margin-bottom:8px}
+  h1{font-family:var(--serif);font-weight:500;font-size:clamp(3rem,min(7.2vw,12.5vh),6rem);line-height:1;margin:0}
+  h2{font-family:var(--serif);font-weight:600;font-size:1.625rem;line-height:1.2;margin:0 0 8px}
+  p{font-size:1.0625rem;line-height:1.45;margin:0 0 12px;max-width:62ch;text-wrap:pretty}
+  p:last-child{margin-bottom:0}
+  .story{font-family:var(--serif);font-weight:500;font-size:1.25rem;line-height:1.3}
+  /* Title: the harbour above, and everything to read or press on paper below it. */
+  #menu.on{display:flex;flex-direction:column}
+  .sky{flex:1 0 auto;min-height:13rem;padding:24px 48px;color:#f3ecdd}
+  .band{background:var(--paper);padding:24px 48px}
+  .cols{display:flex;flex-wrap:wrap;gap:24px 48px;max-width:1240px;margin:0 auto}
+  .cols>*{flex:0 1 auto}.cols>:first-child{flex:1 1 26rem}.cols>:last-child{width:22rem}
+  @media(min-width:1337px){.sky{padding-left:calc(50vw - 620px)}}
+  fieldset{border:0;padding:0;margin:0 0 16px}
+  legend{font-size:.9375rem;color:var(--muted);padding:0;margin-bottom:4px}
   .opts{display:flex;flex-wrap:wrap;gap:8px}
   .opts label{cursor:pointer}
   .opts input{position:absolute;opacity:0;pointer-events:none}
-  .opts span{display:block;padding:9px 16px;border:1px solid var(--ink);font-size:16px}
+  .opts span{display:block;padding:8px 16px;border:1px solid var(--ink);font-size:1rem}
   .opts input:checked+span{background:var(--ink);color:var(--paper)}
   .opts input:focus-visible+span,button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
-  button{font:inherit;font-size:18px;padding:13px 28px;border:0;background:var(--brick);color:#fff;cursor:pointer}
-  button.quiet{background:transparent;color:var(--ink);border:1px solid var(--ink)}
-  .keys{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 8px}
-  .key{min-width:38px;padding:7px 10px;text-align:center;border:1px solid var(--muted);font-size:15px;background:transparent}
+  button{font:inherit;font-size:1.125rem;padding:12px 24px;border:1px solid var(--brick);background:var(--brick);color:#fff;cursor:pointer}
+  button:hover{background:#8f4434}
+  button:active{transform:translateY(1px)}
+  button.quiet{background:transparent;color:var(--ink);border-color:var(--ink)}
+  button.quiet:hover{background:#d8d0c0}
+  .keys{display:flex;flex-wrap:wrap;gap:8px;max-width:22rem;margin:0 0 12px}
+  .key{min-width:36px;padding:6px 8px;text-align:center;border:1px solid var(--muted);font-size:.9375rem}
   .key.down{background:var(--lamp);border-color:var(--ink)}
-  .small{font-size:15px;color:var(--muted)}
-  .half{position:fixed;top:0;bottom:0;width:calc(50% - 20px);display:flex;align-items:center;justify-content:center;padding:20px}
-  .half.l{left:0}.half.r{right:0}
-  .card{background:var(--paper);padding:24px 26px;max-width:410px;width:100%;max-height:100%;overflow:auto}
-  .card ul{padding-left:20px;margin:0 0 14px}.card li{font-size:17px;line-height:1.45;margin-bottom:7px}
+  .small{font-size:.9375rem;color:var(--muted)}
+  .half{position:fixed;top:0;bottom:0;width:calc(50% - 20px);display:flex;align-items:center;justify-content:center;padding:16px}
+  .half.l{left:0}.half.r{right:0}.half.whole{width:100%}
+  .card{background:var(--paper);padding:24px;max-width:448px;width:100%;max-height:100%;overflow:auto}
+  .card ul{padding-left:20px;margin:0 0 16px}.card li{font-size:1.0625rem;line-height:1.45;margin-bottom:8px}
   .card b{font-weight:600}
-  #end .card{text-align:left}
+  .card p+.opts,.card p+button{margin-top:16px}
 </style>
 </head>
 <body>
-<canvas id="c" aria-label="Game view, split into boat crew on the left and seabed crew on the right"></canvas>
+<canvas id="c" role="img" aria-label="The harbour. In play it is split: boat crew on the left, seabed crew on the right"></canvas>
 
 <div id="menu" class="screen on">
-  <div class="wrap">
-    <h1>Tunnel test</h1>
-    <p>One laptop, two crews. Together you lower a tunnel section into its slot on the seabed. Each crew sees things the other can't, so you have to talk.</p>
-    <p>Boat crew sits on the left, seabed crew on the right. Stand a folder on the thick line down the middle of the screen. No peeking.</p>
-    <div class="cols">
-      <div>
-        <fieldset><legend>Players</legend><div class="opts">
-          <label><input type="radio" name="players" value="4" checked><span>Four</span></label>
-          <label><input type="radio" name="players" value="2"><span>Two</span></label>
-        </div></fieldset>
-        <fieldset><legend>Difficulty</legend><div class="opts">
-          <label><input type="radio" name="level" value="easy" checked><span>Easy</span></label>
-          <label><input type="radio" name="level" value="normal"><span>Normal</span></label>
-          <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
-        </div></fieldset>
-        <button id="go">Start</button>
-      </div>
-      <div>
-        <h2>Keyboard check</h2>
-        <p class="small">Hold several of these at once. They should all light up. Some laptop keyboards drop keys when too many are held.</p>
-        <div class="keys" id="keys"></div>
-        <p class="small">Esc pauses. M turns sound on or off.</p>
-      </div>
+  <div class="sky"><h1 id="title">Tunnel test</h1></div>
+  <div class="band" id="band"><div class="cols">
+    <div>
+      <p class="story">Four friends live on two shores, Hong Kong Island and Kowloon. All week the harbour is too rough to cross, and only a few short messages get through. At the weekend the sea calms, the boats go out, and everyone meets in the middle to lay one more section of a tunnel. When it reaches the far shore, no storm can keep them apart.</p>
+      <p class="small">Two crews share one laptop: boat on the left, seabed on the right. Each sees what the other can't, so you have to talk. Stand a folder on the thick line down the middle of the screen. No peeking.</p>
+      <p class="small" id="phone" hidden>This needs a laptop with a keyboard. You can look around here, but you can't play it on a phone.</p>
     </div>
-    <p class="small" id="phone" hidden>This needs a laptop with a keyboard. You can look around here, but you can't play it on a phone.</p>
-  </div>
+    <div>
+      <fieldset><legend>Players</legend><div class="opts">
+        <label><input type="radio" name="players" value="4" checked><span>Four</span></label>
+        <label><input type="radio" name="players" value="2"><span>Two</span></label>
+      </div></fieldset>
+      <fieldset><legend>Difficulty</legend><div class="opts">
+        <label><input type="radio" name="level" value="easy" checked><span>Easy</span></label>
+        <label><input type="radio" name="level" value="normal"><span>Normal</span></label>
+        <label><input type="radio" name="level" value="hard"><span>Hard</span></label>
+      </div></fieldset>
+      <button id="go">Start</button>
+    </div>
+    <div>
+      <h2>Keyboard check</h2>
+      <p class="small">Hold several of these at once. They should all light up. Some laptop keyboards drop keys when too many are held.</p>
+      <div class="keys" id="keys"></div>
+      <p class="small">Esc pauses. M turns sound on or off.</p>
+    </div>
+  </div></div>
 </div>
 
 <div id="brief" class="screen">
@@ -86,19 +96,16 @@
   </div></div>
   <div class="half r"><div class="card">
     <h2>Seabed crew</h2>
-    <ul>
-      <li>You can see the section and the slot. The boat crew can't.</li>
-      <li>You're facing the boat crew, so your left is their right.</li>
-      <li>When it's down in the slot and still, <b>hold Space</b> to lock it.</li>
-    </ul>
+    <ul id="seabedBrief"></ul>
     <p class="small">You can't see swells. Ask before you lock.</p>
     <button id="ready">Folder's up. Go</button>
   </div></div>
 </div>
 
 <div id="end" class="screen">
-  <div class="half l" style="width:100%"><div class="card">
+  <div class="half whole"><div class="card">
     <h2 id="endTitle"></h2>
+    <p id="endStory" class="story"></p>
     <p id="endText"></p>
     <div class="opts"><button id="again"></button><button id="toMenu" class="quiet">Change settings</button></div>
   </div></div>
@@ -117,10 +124,13 @@ const SETTINGS = {
   swing:        1.3,      // higher = the section follows the boat more tightly
   swingFade:    0.9,      // higher = swinging dies down sooner
   clampReset:   3,        // seconds to wait after a failed lock
+  clampKeys: ["Space", "Enter"],   // the two clamps: left of the seabed picture, then right. Two players use only the first.
+                          // If a laptop drops one of these keys, try another, for example "KeyB" or "ShiftRight".
+  together:     1.0,      // four players: the second clamp must follow the first within this many seconds
   levels: {
     //        slack: spare room in the slot      warn: how long a swell is visible before it hits
     //        gap: seconds between swells        push / lift: how hard a swell shoves and raises the section
-    //        lock: seconds to hold Space        help: matching rope colours and depth dials
+    //        lock: seconds to hold the clamps        help: matching rope colours and depth dials
     easy:   { slack: 2.0, gap: [15, 21], warn: 8.0, push: 1.3, lift: 1.0, lock: 1.5, rocks: 1, help: true  },
     normal: { slack: 1.2, gap: [11, 16], warn: 6.5, push: 2.0, lift: 1.4, lock: 2.5, rocks: 1, help: false },
     hard:   { slack: 0.7, gap: [ 8, 12], warn: 5.0, push: 2.8, lift: 1.9, lock: 3.0, rocks: 2, help: false }
@@ -153,7 +163,9 @@ function newRound(levelName, players) {
     level: levelName, L, players, tx, w, rocks, hx, x: hx, vx: 0,
     r: [START_Y, START_Y], y: [START_Y, START_Y], vy: [0, 0],
     t: 0, left: SETTINGS.roundSeconds, swells: [], nextSwell: rnd(5, 8),
-    lock: 0, wait: 0, held: false, state: "play", bump: 0, bumpCool: 0, note: "", noteT: 0, touching: false
+    lock: 0, wait: 0, held: false, clunk: "", state: "play",
+    clamps: [0, 1].map(() => ({ on: false, sprung: false, alone: 0, pressed: false })),
+    bump: 0, bumpCool: 0, note: "", noteT: 0, touching: false
   };
 }
 function walls(s) {
@@ -169,7 +181,52 @@ function lockProblem(s) {
 function hit(s, speed) {
   if (speed > 0.55 && s.bumpCool <= 0) { s.bump = clamp(speed / 2, 0.3, 1); s.bumpCool = 0.5; s.justBumped = true; }
 }
-// input: { v:[-1..1,-1..1] up/down for each end, h:[..] sideways for each person, lock:bool }
+const say = (s, note) => { s.note = note; s.noteT = 2; };
+// One step of locking. False if it failed: that costs a few seconds, so it's worth asking about swells first.
+function tryLock(s, dt) {
+  const why = lockProblem(s);
+  if (why) { say(s, s.lock > 0 ? "It moved. The clamps slipped." : why); s.wait = SETTINGS.clampReset; s.lock = 0; return false; }
+  s.lock += dt; s.noteT = 0; if (s.lock >= s.L.lock) s.state = "won";
+  return true;
+}
+// Two players: one key works both clamps.
+function oneKey(s, held, dt) {
+  if (!held) { s.held = false; s.lock = 0; }
+  else if (s.lock > 0 || (!s.held && s.wait === 0)) { s.held = true; tryLock(s, dt); }
+  const on = s.lock > 0, sprung = s.held && !on;
+  if (on && !s.clamps[0].on) s.clunk = "on"; else if (sprung && !s.clamps[0].sprung) s.clunk = "sprung";
+  for (const c of s.clamps) { c.on = on; c.sprung = sprung; }
+}
+// Four players: one key each, and both clamps must go on nearly together.
+// A sprung clamp is open and dead until it's let go and pressed again. Without that, one person could hold a key all round.
+function twoKeys(s, input, dt) {
+  const spring = note => { for (const c of s.clamps) if (c.pressed) { c.on = false; c.sprung = true; } s.clunk = "sprung"; if (note) say(s, note); };
+  const wereOn = s.clamps.every(c => c.on);
+  s.clamps.forEach((c, i) => {
+    const fresh = input.clamps[i] && (!c.pressed || !!(input.fresh && input.fresh[i]));
+    c.pressed = !!input.clamps[i];
+    if (!c.pressed) c.on = c.sprung = false;
+    else if (fresh && !c.on) {
+      c.on = s.wait === 0; c.sprung = !c.on; c.alone = 0;
+      if (c.on) { s.clunk = "on"; s.noteT = 0; }
+    }
+  });
+  if (s.clamps.every(c => c.on)) { if (!tryLock(s, dt)) spring(); return; }
+  s.lock = 0;
+  if (wereOn) { spring("Both clamps must stay on."); return; }
+  for (const c of s.clamps) if (c.on) {
+    c.alone += dt; s.note = "One on. Now the other."; s.noteT = 0.1;   // shown only while it's true
+    if (c.alone > SETTINGS.together) spring("Too slow. Let go and count down.");
+  }
+}
+// After a pause, four players start again with both clamps open. A failed attempt still has to be waited out.
+function openClamps(s) {
+  for (const c of s.clamps) { c.on = c.sprung = false; c.alone = 0; }
+  s.lock = 0;
+  if (s.wait === 0) { s.note = ""; s.noteT = 0; }
+}
+// input: { v:[-1..1,-1..1] up/down for each end, h:[..] sideways for each person, clamps:[bool,bool] keys held,
+//          fresh:[bool,bool] pressed since the last step (optional: catches letting go and pressing again between two steps) }
 function step(s, input, dt) {
   if (s.state !== "play") return;
   s.t += dt; s.left -= dt; s.bumpCool -= dt; s.bump = Math.max(0, s.bump - dt * 1.6); s.noteT -= dt;
@@ -244,33 +301,34 @@ function step(s, input, dt) {
   }
 
   // Locking
-  // A failed attempt costs a few seconds, so it's worth asking about swells first.
   s.wait = Math.max(0, s.wait - dt);
-  if (!input.lock) { s.held = false; s.lock = 0; }
-  else if (s.lock > 0 || (!s.held && s.wait === 0)) {
-    const why = lockProblem(s);
-    if (why) { s.note = s.lock > 0 ? "It moved. The clamps slipped." : why; s.noteT = 2; s.wait = SETTINGS.clampReset; s.lock = 0; s.held = true; }
-    else { s.held = true; s.lock += dt; s.noteT = 0; if (s.lock >= L.lock) s.state = "won"; }
-  }
+  if (s.players === 2) oneKey(s, input.clamps[0], dt); else twoKeys(s, input, dt);
   if (s.state === "play" && s.left <= 0) { s.left = 0; s.state = "lost"; }
 }
 
 /* ---------- Keyboard ---------- */
-const down = new Set(); let spaceTap = false;   // spaceTap catches very quick presses
-const KEYS = [["KeyW","W"],["KeyA","A"],["KeyS","S"],["KeyD","D"],["ArrowUp","↑"],["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"],["Space","Space"]];
+const down = new Set(); let fresh = [false, false];   // fresh: clamp keys pressed since the last step, however quickly
+const keyName = code => code.replace(/^(Key|Digit)/, "").replace(/([a-z])([A-Z])/, "$1 $2");
+const CLAMP = SETTINGS.clampKeys.map(keyName);
+const KEYS = [["KeyW","W"],["KeyA","A"],["KeyS","S"],["KeyD","D"],["ArrowUp","↑"],["ArrowLeft","←"],["ArrowDown","↓"],["ArrowRight","→"],...SETTINGS.clampKeys.map((k, i) => [k, CLAMP[i]])];
+const CARD_WAIT = 800;   // ms after a card shows before Enter works on it: someone may still be pressing it as a clamp
 const $ = id => document.getElementById(id);
 $("keys").innerHTML = KEYS.map(k => `<span class="key" data-k="${k[0]}">${k[1]}</span>`).join("");
 const showKeys = () => document.querySelectorAll(".key").forEach(e => e.classList.toggle("down", down.has(e.dataset.k)));
 addEventListener("keydown", e => {
-  const mine = KEYS.some(k => k[0] === e.code);
-  // Leave arrows and Space alone when a menu control is using them.
+  const mine = KEYS.some(k => k[0] === e.code), i = SETTINGS.clampKeys.indexOf(e.code);
+  // Leave arrows, Space and Enter alone when a menu control is using them.
   const onControl = mode !== "play" && e.target.closest && e.target.closest("button,input");
   if (mine && !onControl && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
-  if (mine) { down.add(e.code); if (e.code === "Space" && mode === "play" && countdown <= 0) spaceTap = true; if (mode === "menu") showKeys(); }
+  // With four players a clamp needs a new press: a key still held from the countdown or a pause doesn't count.
+  const stale = i >= 0 && mode === "play" && game.players === 4 && (e.repeat || countdown > 0);
+  if (mine && !stale) { down.add(e.code); if (i >= 0 && mode === "play" && countdown <= 0) fresh[i] = true; if (mode === "menu") showKeys(); }
+  if (e.code === "Enter" && $("end").classList.contains("on")) {
+    if (e.repeat || performance.now() - cardAt < CARD_WAIT) e.preventDefault();   // also stops it pressing a focused button
+    else if (!onControl) $("again").click();
+  }
   if (e.repeat) return;
   if (e.code === "Escape") { if (mode === "play") pause(); else if (mode === "pause") resume(); }
-  if (e.code === "Enter" && mode === "pause" && !onControl) resume();
-  else if (e.code === "Enter" && mode === "over" && $("end").classList.contains("on") && !onControl) retry();
   if (e.code === "KeyM") muted = !muted;
 });
 addEventListener("keyup", e => { down.delete(e.code); if (mode === "menu") showKeys(); });
@@ -279,7 +337,7 @@ const axis = (neg, pos) => (down.has(pos) ? 1 : 0) - (down.has(neg) ? 1 : 0);
 const readInput = () => ({
   v: [axis("KeyS", "KeyW"), axis("ArrowDown", "ArrowUp")],
   h: [axis("KeyA", "KeyD"), axis("ArrowLeft", "ArrowRight")],
-  lock: down.has("Space") || spaceTap
+  clamps: SETTINGS.clampKeys.map((k, i) => down.has(k) || fresh[i])
 });
 
 /* ---------- Sound (never gives away a swell) ---------- */
@@ -295,6 +353,8 @@ function sound(kind) {
       g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(g).connect(audio.destination); o.start(t); o.stop(t + len + 0.05);
     };
+    if (kind === "on") tone(190, 95, 0, 0.1, 0.35);
+    if (kind === "sprung") { tone(320, 120, 0, 0.09, 0.25); tone(150, 60, 0.08, 0.16, 0.3); }
     if (kind === "bump") tone(110, 38, 0, 0.45, 0.5);
     if (kind === "won") [262, 330, 392, 523].forEach((f, i) => tone(f, f, i * 0.13, 0.9, 0.16));
     if (kind === "lost") tone(220, 98, 0, 1.1, 0.2);
@@ -302,7 +362,7 @@ function sound(kind) {
 }
 
 /* ---------- Screens ---------- */
-let mode = "menu", game = newRound("easy", 4), laid = 0, countdown = 0;
+let mode = "menu", game = newRound("easy", 4), laid = 0, countdown = 0, cardAt = 0;
 const show = id => ["menu", "brief", "end"].forEach(k => $(k).classList.toggle("on", k === id));
 const picked = n => document.querySelector(`input[name=${n}]:checked`).value;
 if (matchMedia("(pointer: coarse)").matches && !matchMedia("(any-pointer: fine)").matches) $("phone").hidden = false;
@@ -317,24 +377,35 @@ function briefing() {
     : `<li><b>W and S</b> raise and lower the ${help ? "red" : "left"} rope.</li>
        <li><b>↑ and ↓</b> raise and lower the ${help ? "blue" : "right"} rope.</li>
        <li><b>A and D</b>, or ← and →, pull sideways.</li>`;
+  $("seabedBrief").innerHTML = `<li>You can see the section and the slot. The boat crew can't.</li>
+       <li>You're facing the boat crew, so your left is their right.</li>` + (game.players === 4
+    ? `<li><b>Left player:</b> your clamp is <b>${CLAMP[0]}</b>. <b>Right player:</b> yours is <b>${CLAMP[1]}</b>. One key each.</li>
+       <li>When it's down in the slot and still, count down out loud, press together and <b>keep holding</b>.</li>`
+    : `<li>When it's down in the slot and still, <b>hold ${CLAMP[0]}</b> to lock it.</li>`);
   mode = "brief"; show("brief"); $("ready").focus();
 }
-function play() { mode = "play"; countdown = 3; down.clear(); spaceTap = false; show(""); document.activeElement.blur(); }
+const clearKeys = () => { down.clear(); fresh = [false, false]; };
+function play() { mode = "play"; countdown = 3; clearKeys(); show(""); document.activeElement.blur(); }
 function retry() { game = newRound(game.level, game.players); play(); }
 function pause() { mode = "pause"; endCard("Paused", "Nothing moves until you carry on.", "Carry on"); }
-function resume() { mode = "play"; down.clear(); spaceTap = false; show(""); document.activeElement.blur(); last = performance.now(); }
-function endCard(title, text, button) {
-  $("endTitle").textContent = title; $("endText").textContent = text; $("again").textContent = button;
-  show("end");
+function resume() { mode = "play"; clearKeys(); if (game.players === 4) openClamps(game); show(""); document.activeElement.blur(); last = performance.now(); }
+function endCard(title, text, button, story = "") {
+  $("endTitle").textContent = title; $("endStory").textContent = story; $("endStory").hidden = !story; $("endText").textContent = text; $("again").textContent = button;
+  cardAt = performance.now(); show("end");
 }
+// What the win card says, by how many sections are down. The last line serves for all the rest.
+const STORY = ["The first section is down. It's a short tunnel, but it points at the other shore.",
+  "Two sections down. On both shores, people have started counting the lights.",
+  "Three sections down. The far shore feels a little closer.",
+  "Another section down, and one less stretch of water between you."];
 function finish() {
   if (game.state === "won") {
     laid++; mode = "over"; sound("won");
     const s = Math.round(game.t);
-    setTimeout(() => { if (mode === "over") { endCard("Locked in", `That took ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}. A light now burns on the water for each section you've laid: ${laid} so far.`, "Lay the next one"); } }, 1300);
+    setTimeout(() => { if (mode === "over") { endCard("Locked in", `That took ${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}. A light now burns on the water for each section you've laid: ${laid} so far.`, "Lay the next one", STORY[Math.min(laid, STORY.length) - 1]); } }, 1300);
   } else {
     mode = "over"; sound("lost");
-    endCard("Out of time", "The weather is closing in. The section is safe, so you can go straight back out.", "Try again");
+    endCard("Out of time", "The weather is closing in, so the boats are heading home. The section is safe, and you can go straight back out.", "Try again");
   }
 }
 // A choice made with the mouse lets go of the keyboard, so the arrow keys in the keyboard check can't change it.
@@ -346,9 +417,12 @@ $("toMenu").onclick = () => { mode = "menu"; down.clear(); showKeys(); show("men
 
 /* ---------- Drawing: a tiny 3D painter on a plain 2D canvas ---------- */
 const cv = $("c"), g = cv.getContext("2d");
-let W = 0, H = 0;
+let W = 0, H = 0, drawnAt = 0;
+const shores = {};   // the painted skylines, one for each size it's seen at
 function resize() {
   const d = Math.min(devicePixelRatio || 1, 1.5);
+  for (const k in shores) delete shores[k];
+  drawnAt = 0;                                          // changing the size wipes the picture, so draw again at once
   W = innerWidth; H = innerHeight; cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
 }
 addEventListener("resize", resize); resize();
@@ -391,11 +465,125 @@ function line(a, b, color, width, sag) {
   if (sag) g.quadraticCurveTo((p[0] + q[0]) / 2 + sag, (p[1] + q[1]) / 2, q[0], q[1]); else g.lineTo(q[0], q[1]);
   g.strokeStyle = color; g.lineWidth = width; g.stroke();
 }
-const BRICK = [165, 82, 63], SLATE = [72, 112, 134], ROPE = [196, 186, 160];
-const css = c => `rgb(${c.map(Math.round).join(",")})`;
+const BRICK = [165, 82, 63], SLATE = [72, 112, 134], ROPE = [196, 186, 160], LAMP = [233, 194, 122], PALE = "#f3ecdd";
+const css = (c, a = 1) => `rgba(${c.map(Math.round).join(",")},${a})`;
+const speck = n => { const v = Math.sin(n * 127.1 + 11.7) * 43758.5; return v - Math.floor(v); };   // a fixed scatter from 0 to 1: drawing never uses Math.random
 
-/* Boat crew's view: sky, far shore, sea with swells, two ropes. */
-const TOWERS = Array.from({ length: 34 }, (_, i) => ({ x: -190 + i * 11.5 + (i * 37 % 7), w: 5 + (i * 53 % 6), h: 9 + (i * 71 % 23), c: i * 29 % 3 }));
+/* The tunnel, cut open along the side that faces us: a road with a broken line, running past dark arches lined with pale tile.
+   Section and finished tunnel are drawn alike, so when the section is down the road runs straight through. */
+const FRONT = DEP / 2, CONCRETE = [176, 172, 158], TILE = [190, 200, 192], DARK = [30, 46, 50], ROAD = [54, 58, 62], BAY = 2.5;   // BAY: four arches to a section
+// An arch standing on the road's level. face(along, up) gives a point on the side it's drawn on, in metres.
+function arch(face, mid, half, spring, top, color) {
+  const pts = [face(mid - half, 0.2), face(mid + half, 0.2)];
+  for (let i = 0; i <= 12; i++) pts.push(face(mid + half * Math.cos(Math.PI * i / 12), spring + (top - spring) * Math.sin(Math.PI * i / 12)));
+  poly(pts, css(color));
+}
+// A stretch of tunnel from a to b. lit(along) says whether the lamp there is on.
+function cutaway(face, a, b, lit) {
+  const patch = (u0, u1, v0, v1, color) => poly([face(u0, v0), face(u1, v0), face(u1, v1), face(u0, v1)], css(color));
+  for (let u = a + BAY / 2; u < b; u += BAY) {
+    arch(face, u, BAY / 2 - 0.1, 0.8, 1.66, TILE); arch(face, u, BAY / 2 - 0.24, 0.8, 1.54, lit(u) ? mix(TILE, LAMP, 0.7) : DARK);
+  }
+  patch(a, b, 0.2, 0.66, ROAD); patch(a, b, 0.66, 0.72, TILE);
+  for (let u = a + BAY / 2; u < b; u += BAY) {
+    patch(u - 0.34, u + 0.34, 1.2, 1.36, lit(u) ? [255, 240, 204] : [120, 134, 130]);
+    patch(u - 0.68, u + 0.68, 0.38, 0.49, [243, 236, 221]);
+  }
+}
+/* The harbour: sky, clouds, hills, towers and sea. It darkens as time runs out, and never because of a swell. */
+const weather = s => clamp(1 - s.left / SETTINGS.roundSeconds, 0, 1);
+const pad = (w, h, d) => { const c = document.createElement("canvas"); c.width = Math.ceil(w * d); c.height = Math.ceil(h * d); const k = c.getContext("2d"); k.scale(d, d); return k; };
+// One cloud, painted once as a sheaf of dry brush strokes.
+function brushCloud(seed, rgb) {
+  const k = pad(640, 150, 1); k.lineCap = "round";
+  for (let i = 0; i < 90; i++) {
+    const n = seed * 100 + i * 5, v = speck(n) + speck(n + 1) - 1, len = 235 * Math.sqrt(1 - v * v) * (0.3 + 0.7 * speck(n + 2));
+    const cx = 320 + (speck(n + 3) - 0.5) * 165, y = 75 + v * 58;
+    k.strokeStyle = css(mix(rgb, [255, 244, 224], speck(n + 4) * 0.18), 0.05 + 0.13 * speck(n + 4)); k.lineWidth = 1.5 + 6 * speck(n + 2) * (1 - Math.abs(v));
+    k.beginPath(); k.moveTo(cx - len, y + 5); k.quadraticCurveTo(cx, y - 9, cx + len, y + 3); k.stroke();
+  }
+  return k.canvas;
+}
+const PALE_CLOUDS = [1, 2, 3].map(i => brushCloud(i, [238, 218, 190])), DARK_CLOUDS = [4, 5, 6].map(i => brushCloud(i, [48, 58, 66]));
+
+// The far shore in metres, 112 m ahead of the boat. Painted twice, at dusk and at night with more windows lit.
+const SHORE = { half: 200, top: 56, foot: 5, z: 112 };
+const HILLS = [{ base: 28, tall: 10, wave: 27, seed: 2 }, { base: 20, tall: 9, wave: 21, seed: 5 }, { base: 11, tall: 7, wave: 17, seed: 9 }];
+const ridge = (h, x) => h.base + h.tall * [[1, .5], [2.3, .34], [5.1, .16], [11, .07], [23, .03]].reduce((y, [f, a]) => y + a * Math.sin(x / h.wave * f + h.seed * f), 0);
+function paintShore(u, night) {
+  const S = SHORE, k = pad(S.half * 2 * u, (S.top + S.foot) * u, Math.min(devicePixelRatio || 1, 1.5));
+  k.scale(u, -u); k.translate(S.half, -S.top); k.lineCap = "round";            // from here on: metres, up is up
+  HILLS.forEach((h, n) => {
+    const tone = night ? [[66, 76, 82], [54, 64, 70], [44, 54, 60]][n] : [[150, 146, 138], [122, 128, 126], [98, 112, 114]][n];
+    k.save(); k.beginPath(); k.moveTo(-S.half, -S.foot); for (let x = -S.half; x <= S.half; x += 2) k.lineTo(x, ridge(h, x)); k.lineTo(S.half, -S.foot); k.closePath();
+    k.fillStyle = css(tone); k.fill(); k.clip();
+    for (let i = 0; i < 260; i++) {                                              // strokes running down the slopes
+      const x = (speck(i + n * 999) * 2 - 1) * S.half, y = ridge(h, x) - speck(i * 3 + n) * 16, lean = ridge(h, x + 4) - ridge(h, x - 4);
+      k.strokeStyle = css(shade2(tone, speck(i * 7 + n) < 0.5 ? 0.9 : 1.09), 0.3); k.lineWidth = 0.4 + 1.1 * speck(i * 5);
+      k.beginPath(); k.moveTo(x, y); k.lineTo(x + (lean < 0 ? 7 : -7), y - 3 - 4 * speck(i * 11)); k.stroke();
+    }
+    k.restore();
+  });
+  for (const row of [0, 1]) for (let i = 0; i < 62; i++) {                      // towers: a pale row behind, a darker one in front
+    const n = 40 + i * 13 + row * 1000, gap = S.half * 2 / 62, x = -S.half + (i + 0.5 * row + 0.5 * speck(n)) * gap, w = 3.2 + 4 * speck(n + 1) ** 2 + (row ? 0.6 : 0);
+    if (row && speck(n + 2) < 0.22) continue;
+    const h = (row ? 8 : 14) + (row ? 17 : 17) * speck(n + 3), kind = Math.floor(speck(n + 4) * 5);
+    const warm = speck(n + 5) * 0.8, base = night ? mix([58, 66, 70], [72, 66, 62], warm) : mix([134, 138, 134], [160, 142, 120], warm), tone = shade2(base, row ? 0.8 : 1);
+    const block = (a, b, y, top) => {
+      k.fillStyle = css(tone); k.fillRect(a, y, b - a, top - y);
+      k.fillStyle = css(shade2(tone, 0.78)); k.fillRect(b - (b - a) * 0.24, y, (b - a) * 0.24, top - y);
+      k.fillStyle = css(shade2(tone, 1.16)); k.fillRect(a, top - 0.35, b - a, 0.35);
+      for (let wy = top - 1.6, r = 0; wy > Math.max(1, y); wy -= 1.55, r++) for (let wx = a + 0.5, c = 0; wx < b - 0.8; wx += 1.15, c++) {
+        const q = speck(n * 3 + r * 17 + c * 5 + top), lit = q < (night ? 0.46 : 0.13);
+        k.fillStyle = lit ? css(q % 0.05 < 0.025 ? LAMP : [240, 214, 160], night ? 0.95 : 0.8) : css(shade2(tone, 0.74), 0.55); k.fillRect(wx, wy, 0.62, 0.8);
+      }
+    };
+    if (kind === 1) { block(x, x + w, -S.foot, h * 0.7); block(x + w * 0.18, x + w * 0.82, h * 0.7, h * 0.9); block(x + w * 0.34, x + w * 0.66, h * 0.9, h); }
+    else block(x, x + w, -S.foot, h);
+    k.fillStyle = css(shade2(tone, 0.85));
+    if (kind === 2) { k.fillRect(x + w * 0.46, h, 0.3, 6); k.fillRect(x + w * 0.3, h, w * 0.4, 1); }
+    if (kind === 3) { k.fillRect(x + w * 0.15, h, w * 0.22, 1.3); k.fillRect(x + w * 0.55, h, w * 0.3, 0.8); }
+  }
+  k.globalCompositeOperation = "source-atop";                                     // haze along the waterline
+  const haze = k.createLinearGradient(0, -1, 0, 15), tint = night ? [88, 92, 94] : [206, 184, 156];
+  haze.addColorStop(0, css(tint, 0.6)); haze.addColorStop(1, css(tint, 0)); k.fillStyle = haze; k.fillRect(-S.half, -S.foot, S.half * 2, 20 + S.foot);
+  return k.canvas;
+}
+// The evening moves slowly, so the sky is repainted eight times a second and the shore's lights once, not every frame.
+const evening = s => Math.round(weather(s) * SETTINGS.roundSeconds) / SETTINGS.roundSeconds;
+let sky = { key: "" };
+// clear: how far down the sky is kept dark enough for pale lettering.
+function drawSky(s, t, x, w, clear) {
+  const k = evening(s), hz = view.oy, h = hz + w * 0.06 + 8, d = Math.min(devicePixelRatio || 1, 1.5), tick = Math.floor((reduceMotion ? 0 : t) * 8), key = [k, w, hz, d, tick, clear].join();
+  if (sky.key !== key) {
+    if (sky.w !== w || sky.h !== h || sky.d !== d) sky = { w, h, d, art: pad(w, h, d) };
+    sky.key = key; paintSky(sky.art, k, tick / 8, w, h, hz, clear);
+  }
+  g.drawImage(sky.art.canvas, x, 0, sky.art.canvas.width / d, sky.art.canvas.height / d);
+}
+function paintSky(c, k, drift, w, h, hz, clear) {
+  const fill = c.createLinearGradient(0, 0, 0, hz), zenith = mix([78, 100, 111], [38, 48, 56], k), glow = mix([238, 198, 152], [122, 106, 98], k);
+  fill.addColorStop(0, css(zenith)); fill.addColorStop(clear / hz, css(mix(zenith, glow, 0.1))); fill.addColorStop(0.35 + 0.65 * clear / hz, css(mix(zenith, glow, 0.6))); fill.addColorStop(1, css(glow));
+  c.fillStyle = fill; c.fillRect(0, 0, w + 1, h + 1);
+  const wide = Math.max(w, 700);
+  const cloud = (img, i, y, size, speed, alpha) => {
+    const cw = wide * size, x = (i * 0.37 * wide + drift * speed) % (w + cw) - cw;
+    c.globalAlpha = alpha; c.drawImage(img, x, y - cw * 0.1, cw, cw * 0.2);
+  };
+  for (let i = 0; i < 7; i++) cloud(PALE_CLOUDS[i % 3], i, clear + (hz - clear) * (0.24 + 0.12 * i), 0.5 + 0.12 * (i % 3), 2.5 + i % 3, 0.85 - 0.5 * k);
+  for (let i = 0; i < 7; i++) cloud(DARK_CLOUDS[i % 3], i + 0.5, hz * (0.02 + 0.11 * i), 0.7 + 0.2 * (i % 3), 3 + i % 2, 0.12 + 0.88 * k);
+  c.globalAlpha = 1;
+}
+// Slides as the boat moves, so you can tell you're moving.
+function drawShore(s) {
+  const S = SHORE, u = view.f / (S.z - view.z), key = u.toFixed(3), k = evening(s);
+  const art = shores[key] || (shores[key] = { dusk: paintShore(u, false), night: paintShore(u, true), now: pad(S.half * 2 * u, (S.top + S.foot) * u, Math.min(devicePixelRatio || 1, 1.5)), k: -1 });
+  if (art.k !== k) {
+    const c = art.now, { width, height } = c.canvas; art.k = k;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, width, height); c.drawImage(art.dusk, 0, 0); c.globalAlpha = k; c.drawImage(art.night, 0, 0); c.globalAlpha = 1;
+  }
+  g.drawImage(art.now.canvas, view.ox - (S.half + s.hx * 3) * u, view.oy + (view.y - S.top) * u, S.half * 2 * u, (S.top + S.foot) * u);
+}
 function seaHeight(x, z, s, t) {
   let y = 0.10 * Math.sin(x * 0.7 + t * 0.9) + 0.09 * Math.sin(z * 0.8 - t * 1.1 + x * 0.2);
   for (const w of s.swells) {
@@ -408,50 +596,94 @@ function seaHeight(x, z, s, t) {
   }
   return y;
 }
-const ROWS = []; for (let z = 105; z > -4; z = z > 8 ? z * 0.89 : z - 1) ROWS.push(z); ROWS.push(-5);
+const ROWS = []; for (let z = 105; z > -4; z = z > 8 ? z * 0.91 : z - 0.8) ROWS.push(z); ROWS.push(-5);
+const COLS = 26, RIPPLE = 0.2;   // RIPPLE: no ordinary ripple stands higher than this, in metres
+// Short brush strokes lying on the water: across is -1 to 1 over the width of the picture.
+const STROKES = Array.from({ length: 130 }, (_, i) => ({ across: speck(i) * 2 - 1, row: Math.floor(speck(i + 500) ** 0.8 * (ROWS.length - 8)), len: 0.3 + speck(i + 900), lit: i % 3 > 0 }));
+// Painted from the far side to the near, a strip at a time. Calm water is one flat colour the length of a strip, so no joins
+// show, and its movement is in the strokes. A swell is laid on top in short pieces, each shaded into the next.
+function drawSea(s, t, x, w) {
+  const k = weather(s), slope = w / 2 / view.f * 1.1 + 0.08, px = i => view.ox + view.f * slope * (2 * i / COLS - 1);
+  const near = mix([56, 88, 97], [30, 48, 56], k), far = mix([172, 160, 142], [92, 92, 92], k), dark = mix([26, 50, 59], [10, 20, 26], k), foam = [238, 232, 216];
+  const light = css(mix(far, near, 0.25), 0.24), shadow = css(dark, 0.22), level = z => view.oy + view.f * view.y / (z - view.z);
+  const crest = 0.2 - 0.17 * k;                                     // foam starts lower as it gets dark, so a far swell is no harder to see
+  const rows = ROWS.map(z => Array.from({ length: COLS + 1 }, (_, i) => { const h = seaHeight((z - view.z) * slope * (2 * i / COLS - 1), z, s, t); return { h, y: view.oy - view.f * (h - view.y) / (z - view.z) }; }));
+  for (let j = 0; j < rows.length - 1; j++) {
+    const a = rows[j], b = rows[j + 1], base = mix(near, far, clamp((ROWS[j] - 6) / 99, 0, 1) ** 0.8 * 0.85);
+    g.fillStyle = css(base); g.fillRect(px(0), level(ROWS[j]), px(COLS) - px(0), level(ROWS[j + 1]) - level(ROWS[j]) + 1);
+    const water = i => {
+      const h = Math.max(0, a[i].h - RIPPLE, b[i].h - RIPPLE), face = clamp((a[i].h - b[i].h) * 0.6, -0.3, 0.5) * clamp(h * 4, 0, 1);
+      const c = mix(base, dark, clamp(face + h * 0.26, 0, 0.85));
+      return css(h > crest ? mix(c, foam, clamp((h - crest) * 0.85, 0, 0.95)) : c);   // foam only ever means a swell
+    };
+    let next = null;
+    for (let i = 0; i < COLS; i++) {
+      const color = next || water(i); next = null;
+      if (Math.max(a[i].h, a[i + 1].h, b[i].h, b[i + 1].h) <= RIPPLE) continue;
+      if (b[i].y < a[i].y && b[i + 1].y < a[i + 1].y) continue;       // the swell's far side, about to be covered by its near side
+      next = water(i + 1);
+      let fill = color;
+      if (next !== color) { fill = g.createLinearGradient(px(i), 0, px(i + 1), 0); fill.addColorStop(0, color); fill.addColorStop(1, next); }
+      g.fillStyle = fill; g.beginPath(); g.moveTo(px(i), a[i].y); g.lineTo(px(i + 1) + 0.5, a[i + 1].y); g.lineTo(px(i + 1) + 0.5, b[i + 1].y + 1); g.lineTo(px(i), b[i].y + 1); g.fill();
+    }
+    const size = view.f / (ROWS[j] - view.z);
+    for (const lit of [true, false]) {
+      g.beginPath(); g.strokeStyle = lit ? light : shadow; g.lineWidth = clamp(size * 0.05, 1, 5);
+      for (const q of STROKES) if (q.row === j && q.lit === lit) {
+        const at = ((q.across + 1) / 2 + t * 0.002) % 1 * COLS;
+        const i = Math.floor(at), m = at - i, y = a[i].y + (a[i + 1].y - a[i].y) * m + 2;
+        if (Math.max(a[i].h, a[i + 1].h) > 0.35) continue;
+        const X = px(at), l = Math.min(q.len * size * 2.2, w * 0.16);
+        g.moveTo(X - l, y); g.quadraticCurveTo(X, y - g.lineWidth, X + l, y);
+      }
+      g.stroke();
+    }
+  }
+}
+// One light on the water for every section laid, in a line running away from (x, z)
+function drawLights(t, x, z0, lean) {
+  for (let i = Math.min(laid, 12) - 1; i >= 0; i--) {
+    const z = z0 + i * 7, bx = x - i * lean;
+    box(bx - .12, bx + .12, 0, 2.2, z, z + .2, [60, 60, 56]);
+    const p = scr(cam([bx, 2.4, z])), foot = scr(cam([bx, 0, z])), r = Math.max(2, 26 / (z + 7) * 3);
+    g.strokeStyle = css(LAMP, .5); g.lineWidth = Math.max(1.5, r * .5);
+    for (let n = 1; n < 6; n++) { const l = r * (1.5 - n * .2), y = foot[1] + n * r * 1.1, dx = Math.sin(t * 1.3 + n * 2 + i) * r * .4; g.beginPath(); g.moveTo(foot[0] + dx - l, y); g.lineTo(foot[0] + dx + l, y); g.stroke(); }
+    g.fillStyle = css(LAMP, .3); g.beginPath(); g.arc(p[0], p[1], r * 2.4, 0, 7); g.fill();
+    g.fillStyle = "#f3d596"; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill();
+  }
+}
+
+/* Title: the harbour on a calm evening, with the work barge out on it. */
+const CALM = { swells: [], hx: 0, left: SETTINGS.roundSeconds * 0.75 };
+function drawTitle(t) {
+  const P = clamp($("band").offsetTop, 160, H) + 2;                              // the picture ends where the paper starts
+  g.save(); g.beginPath(); g.rect(0, 0, W, P); g.clip(); g.lineCap = "round";
+  view = { x: 0, y: 4.5, z: -7, dir: 1, f: Math.max(P * 1.5, W * 0.4), ox: W / 2, oy: P * 0.7 };
+  drawSky(CALM, t, 0, W, $("title").offsetTop + $("title").offsetHeight); drawShore(CALM); drawSea(CALM, t, 0, W); drawLights(t, -6, 24, 4);
+  const X = 9, z = 26, y = seaHeight(X, z, CALM, t) * 1.5, steel = [58, 66, 70];
+  box(X - 9, X + 9, y - .5, y + 1, z + 2, z + 7, steel); box(X - 9.2, X + 9.2, y + 1, y + 1.25, z + 1.8, z + 7, [150, 128, 104]);
+  box(X - 3, X + 2, y + 1.25, y + 3.6, z + 4, z + 6.5, [170, 158, 136]); box(X - 3.2, X + 2.2, y + 3.6, y + 3.85, z + 3.7, z + 6.7, steel);
+  for (const wx of [-2.5, -1.1, .3]) box(X + wx, X + wx + 1, y + 2.1, y + 3, z + 3.95, z + 4, LAMP);
+  for (const e of [-1, 1]) {
+    const col = e < 0 ? BRICK : SLATE, a = X + e * 4.4;
+    box(a + e * 1.6 - .3, a + e * 1.6 + .3, y + 1.25, y + 10.4, z + 4, z + 4.6, col); box(a - .3 + Math.min(0, e * 1.6), a + .3 + Math.max(0, e * 1.6), y + 10, y + 10.6, z + 3.95, z + 4.65, col);
+    line([a, y + 10, z + 4.2], [a, y + 6.6, z + 4.2], css(col), 2, 0);
+  }
+  box(X - LEN / 2, X + LEN / 2, y + 4.8, y + 6.6, z + 3.2, z + 5.2, CONCRETE);
+  cutaway((u, v) => [X + u, y + 4.8 + v, z + 3.2], -LEN / 2, LEN / 2, () => false);
+  g.restore();
+}
+
+/* Boat crew's view: the harbour, with swells coming in, and two ropes. */
 function drawBoat(s, t, x, w) {
   g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip();
   const heave = s.heave || [0, 0], calm = reduceMotion ? 0.15 : 1;
   const roll = clamp((heave[1] - heave[0]) * 0.045, -0.09, 0.09) * calm + Math.sin(t * 0.5) * 0.008 * calm;
   const rise = (heave[0] + heave[1]) / 2 * 0.35 * calm + s.bump * Math.sin(t * 45) * 0.05 * calm;
   view = { x: 0, y: 4.1 + rise, z: -7, dir: 1, f: Math.min(w * 0.78, H * 0.75), ox: x + w / 2, oy: H * 0.36 };
-  const sky = g.createLinearGradient(0, 0, 0, H * 0.4);
-  sky.addColorStop(0, "#8d9a9c"); sky.addColorStop(1, "#dccbb2"); g.fillStyle = sky; g.fillRect(x, 0, w, H);
-  g.translate(view.ox, view.oy); g.rotate(roll); g.translate(-view.ox, -view.oy);
-  // Slow brush-stroke clouds
-  g.lineCap = "round";
-  for (let i = 0; i < 6; i++) {
-    const cx = x + ((i * 193 + t * (3 + i % 3)) % (w + 400)) - 200, cy = H * (0.05 + 0.045 * i);
-    for (let j = 0; j < 4; j++) { g.beginPath(); g.moveTo(cx - 90 + j * 9, cy + j * 4); g.quadraticCurveTo(cx, cy - 9 + j * 4, cx + 110 - j * 13, cy + 2 + j * 4); g.strokeStyle = "rgba(238,228,210,.16)"; g.lineWidth = 7 - j; g.stroke(); }
-  }
-  // Far shore slides as the boat moves, so you can tell you're moving.
-  for (const b of TOWERS) {
-    const bx = b.x - s.hx * 3, c = mix([112, 116, 116], [190, 176, 156], 0.25 + b.c * 0.15);
-    box(bx, bx + b.w, -1, b.h, 112, 116, c);
-  }
-  // Sea
-  const cols = 18, cache = [];
-  for (const z of ROWS) {
-    const half = (z + 9) * 0.85 + 5, r = [];
-    for (let i = 0; i <= cols; i++) { const px = -half + 2 * half * i / cols; r.push([px, seaHeight(px, z, s, t), z]); }
-    cache.push(r);
-  }
-  for (let j = 0; j < cache.length - 1; j++) for (let i = 0; i < cols; i++) {
-    const a = cache[j][i], b = cache[j][i + 1], c = cache[j + 1][i + 1], d = cache[j + 1][i];
-    const far = clamp(a[2] / 105, 0, 1), h = (a[1] + b[1] + c[1] + d[1]) / 4, face = clamp((a[1] - d[1]) * 0.5, -0.3, 0.35);
-    let col = mix([62, 92, 98], [150, 158, 150], far * 0.8);
-    col = mix(col, [28, 52, 60], clamp(face + h * 0.22, 0, 0.75));
-    if (h > 1.25) col = mix(col, [226, 222, 208], clamp((h - 1.25) * 1.3, 0, 0.9));
-    poly([a, b, c, d], css(col));
-  }
-  // One light on the water for every section laid
-  for (let i = Math.min(laid, 12) - 1; i >= 0; i--) {
-    const z = 14 + i * 7, bx = -9 - i * 1.6;
-    box(bx - .12, bx + .12, 0, 2.2, z, z + .2, [60, 60, 56]);
-    const p = scr(cam([bx, 2.4, z])), r = Math.max(2, 26 / (z + 7) * 3);
-    g.fillStyle = "rgba(233,194,122,.3)"; g.beginPath(); g.arc(p[0], p[1], r * 2.4, 0, 7); g.fill();
-    g.fillStyle = "#f3d596"; g.beginPath(); g.arc(p[0], p[1], r, 0, 7); g.fill();
-  }
+  drawSky(s, t, x, w, 56);
+  g.translate(view.ox, view.oy); g.rotate(roll); g.translate(-view.ox, -view.oy); g.lineCap = "round";
+  drawShore(s); drawSea(s, t, x, w); drawLights(t, -9, 14, 1.6);
   // Ropes, arms and winches
   for (let i = 0; i < 2; i++) {
     const X = i ? 3 : -3, col = i ? SLATE : BRICK, slack = s.y[i] - (s.r[i] + heave[i]) > 0.15;
@@ -476,79 +708,137 @@ function drawBoat(s, t, x, w) {
 
 /* Seabed crew's view: facing the boat crew, so left and right swap. */
 const SPECKS = Array.from({ length: 60 }, (_, i) => [(i * 97 % 101) / 101, (i * 61 % 89) / 89, 0.6 + (i * 31 % 10) / 8]);
+let litFrom = null;   // when the lamps began to come on
 function drawSeabed(s, t, x, w) {
   g.save(); g.beginPath(); g.rect(x, 0, w, H); g.clip();
   const j = reduceMotion ? 0 : s.bump * 7;
   view = { x: 0, y: 1.9, z: 17, dir: -1, f: Math.min(w * 0.56, H * 0.82), ox: x + w / 2 + Math.sin(t * 60) * j, oy: H * 0.74 + Math.cos(t * 53) * j };
   const bg = g.createLinearGradient(0, 0, 0, H * 0.8);
-  bg.addColorStop(0, "#6f9290"); bg.addColorStop(.55, "#3f6466"); bg.addColorStop(1, "#294648"); g.fillStyle = bg; g.fillRect(x, 0, w, H);
-  g.save(); g.globalAlpha = .07; g.fillStyle = "#e6e0d4";      // slow light from above
+  const k = weather(s);                                         // the light from above fades with the evening, and shows nothing else
+  bg.addColorStop(0, css(mix([78, 110, 111], [48, 71, 75], k))); bg.addColorStop(.55, css(mix([60, 96, 98], [42, 68, 72], k))); bg.addColorStop(1, "#294648"); g.fillStyle = bg; g.fillRect(x, 0, w, H * .85);   // the seabed covers the rest
+  g.save(); g.globalAlpha = .07 - .04 * k; g.fillStyle = "#e6e0d4";      // slow light from above
   for (let i = 0; i < 4; i++) { const bx = x + w * (0.1 + i * 0.27) + Math.sin(t * 0.15 + i) * 30; g.beginPath(); g.moveTo(bx, 0); g.lineTo(bx + 60, 0); g.lineTo(bx + 130, H * .8); g.lineTo(bx - 20, H * .8); g.fill(); }
   g.restore();
   for (let i = 0; i < 9; i++) box(-44 + i * 10, -37 + i * 10 + i % 3, 0, 3 + (i * 7 % 5), -16, -13, [52, 82, 83]);
   poly([[-60, 0, 16.5], [60, 0, 16.5], [60, 0, -3], [-60, 0, -3]], "#8a8468");
   const xl = s.tx - s.w / 2, xr = s.tx + s.w / 2;
-  poly([[xl, 0.01, 3], [xr, 0.01, 3], [xr, 0.01, -3], [xl, 0.01, -3]], "#b3a983");   // where it goes
+  poly([[xl, 0.01, FRONT], [xr, 0.01, FRONT], [xr, 0.01, -3], [xl, 0.01, -3]], "#b3a983");   // where it goes
+  // On the lock the lamps come on from one side of the picture to the other, through all three pieces.
+  const won = s.state === "won"; if (!won) litFrom = null; else if (litFrom === null) litFrom = t;
+  const lit = X => won && (reduceMotion || (t - litFrom) * 26 > 13 - X);
   const shelf = side => {
     const edge = side < 0 ? xl : xr;
-    box(side < 0 ? -60 : edge, side < 0 ? edge : 60, 0, SLOT, -3, 3, [116, 106, 84]);
+    box(side < 0 ? -60 : edge, side < 0 ? edge : 60, 0, SLOT, -3, FRONT, [116, 106, 84]);
+    // The tunnel laid so far, from the slot to the edge of the picture
+    const run = Math.max(1, Math.ceil((w / 2 / view.f * (view.z - FRONT) - side * edge) / BAY)) * BAY;
+    poly([[edge, 0, FRONT], [edge + side * run, 0, FRONT], [edge + side * run, HGT, FRONT], [edge, HGT, FRONT]], css(shade2(CONCRETE, .92)));
+    cutaway((u, v) => [edge + side * u, v, FRONT], 0, run, u => lit(edge + side * u));
+    if ((view.x - edge) * side < 0) { poly([[edge, 0, FRONT], [edge, 0, -FRONT], [edge, HGT, -FRONT], [edge, HGT, FRONT]], css(shade2(CONCRETE, .7))); arch((z, v) => [edge, v, z], 0, 0.85, 0.85, 1.55, DARK); }
     // Pale marker posts at the slot's edges
-    box(side < 0 ? edge - .25 : edge, side < 0 ? edge : edge + .25, 0, SLOT, 3, 3.06, [226, 206, 150]);
-    for (const r of s.rocks) if ((r.a > s.tx) === (side > 0)) box(r.a, r.b, SLOT, r.top, -1.4, 1.6, [88, 84, 74]);
+    box(side < 0 ? edge - .25 : edge, side < 0 ? edge : edge + .25, 0, SLOT, FRONT, FRONT + .06, [226, 206, 150]);
+    for (const r of s.rocks) if ((r.a > s.tx) === (side > 0)) box(r.a, r.b, SLOT, r.top, -1.4, FRONT, [88, 84, 74]);
   };
   const section = () => {
-    const th = Math.atan2(s.y[1] - s.y[0], LEN), cy = (s.y[0] + s.y[1]) / 2, X = s.x;
-    const won = s.state === "won", col = won ? [205, 180, 124] : [176, 172, 158];
+    const th = Math.atan2(s.y[1] - s.y[0], LEN), cy = (s.y[0] + s.y[1]) / 2, X = s.x, c = Math.cos(th), n = Math.sin(th);
     for (let i = 0; i < 2; i++) {
-      const e = (i ? 1 : -1) * (LEN / 2 - 0.7), ax = X + e * Math.cos(th) - HGT * Math.sin(th), ay = cy + e * Math.sin(th) + HGT * Math.cos(th);
+      const e = (i ? 1 : -1) * (LEN / 2 - 0.7), ax = X + e * c - HGT * n, ay = cy + e * n + HGT * c;
       const slack = s.y[i] - (s.r[i] + (s.heave || [0, 0])[i]) > 0.15;
       line([ax, ay, 0], [s.hx + e, 45, 0], s.L.help ? css(i ? SLATE : BRICK) : css(ROPE), 3.5, slack ? 16 : 0);
     }
-    box(X - LEN / 2, X + LEN / 2, cy, cy + HGT, -DEP / 2, DEP / 2, col, th, X, cy);
-    for (let k = -2; k <= 2; k++) box(X + k * 2.3 - .14, X + k * 2.3 + .14, cy, cy + HGT, DEP / 2, DEP / 2 + .05, shade2(col, .72), th, X, cy);
-    if (won) { g.save(); g.globalAlpha = .25 + .1 * Math.sin(t * 5); const p = scr(cam([X, cy + 1, 1])); const gr = g.createRadialGradient(p[0], p[1], 10, p[0], p[1], w * .5); gr.addColorStop(0, "#f3d596"); gr.addColorStop(1, "rgba(243,213,150,0)"); g.fillStyle = gr; g.fillRect(x, 0, w, H); g.restore(); }
+    const at = (u, v, z) => [X + u * c - v * n, cy + u * n + v * c, z];        // a point on the section, tilt and all
+    box(X - LEN / 2, X + LEN / 2, cy, cy + HGT, -FRONT, FRONT, CONCRETE, th, X, cy);
+    cutaway((u, v) => at(u, v, FRONT), -LEN / 2, LEN / 2, u => lit(X + u));
+    for (const e of [-1, 1]) if ((view.x - X - e * LEN / 2) * e > 0) arch((z, v) => at(e * LEN / 2, v, z), 0, 0.85, 0.85, 1.55, DARK);
+    if (won) { g.save(); g.globalAlpha = .16 + .06 * Math.sin(t * 5); const p = scr(cam([X, cy + 1, 1])); const gr = g.createRadialGradient(p[0], p[1], 10, p[0], p[1], w * .5); gr.addColorStop(0, "#f3d596"); gr.addColorStop(1, "rgba(243,213,150,0)"); g.fillStyle = gr; g.fillRect(x, 0, w, H); g.restore(); }
   };
   // Draw whichever side is behind the section first.
   const before = [], after = [];
   (view.x > xl ? before : after).push(-1); (view.x < xr ? before : after).push(1);
   before.forEach(shelf); section(); after.forEach(shelf);
+  drawJaws(s, t);                                       // on the front of the shelves, so nearer than all of it
   g.fillStyle = "rgba(230,224,212,.35)";
   for (const p of SPECKS) { const px = x + ((p[0] * w + t * 5 * p[2]) % w), py = (p[1] * H + t * 3 * p[2]) % H; g.fillRect(px, py, p[2] * 1.7, p[2] * 1.7); }
   g.restore();
 }
 const shade2 = (c, k) => c.map(v => v * k);
 
-/* Labels */
+/* The clamps: an arm on each post at the slot's edges. Open it stands up, on it lies across the section, sprung it's thrown back. */
+const OPEN = 1.25, SHUT = 0.02, SPRUNG = 2.5, jaws = [OPEN, OPEN]; let jawsAt = 0;
+const postX = (s, i) => s.tx + (i ? -1 : 1) * s.w / 2;           // this view is mirrored: the left of the picture is world right
+function drawJaws(s, t) {
+  const ease = reduceMotion ? 1 : 1 - Math.exp(-22 * clamp(t - jawsAt, 0, 1)); jawsAt = t;
+  s.clamps.forEach((c, i) => {
+    const x = postX(s, i), y = SLOT - .1, side = i ? 1 : -1;     // side: which way is inwards, over the slot
+    jaws[i] += ((c.on ? SHUT : c.sprung ? SPRUNG : OPEN) - jaws[i]) * ease;
+    const col = c.on ? LAMP : c.sprung ? [96, 88, 78] : [206, 196, 170], a = jaws[i] * side;
+    const long = 2.3, x0 = side > 0 ? x : x - long, x1 = side > 0 ? x + long : x, tip = side > 0 ? x1 - .4 : x0;
+    box(x0, x1, y - .2, y + .2, FRONT + .1, FRONT + .5, col, a, x, y);
+    box(tip, tip + .4, y - .75, y - .2, FRONT + .1, FRONT + .5, col, a, x, y);  // the hook at its end
+    box(x - .32, x + .32, y - .32, y + .32, FRONT + .06, FRONT + .56, [70, 66, 60]);
+  });
+}
+
+/* Labels. em grows with the browser's own text size. */
+const root = getComputedStyle(document.documentElement), SERIF = root.getPropertyValue("--serif"), SANS = root.getPropertyValue("--sans");
+let em = 1;
 function text(str, x, y, size, align, color, serif) {
-  g.font = `${size}px ${serif ? 'Didot,"Bodoni 72","Bodoni MT",Georgia,serif' : '"Avenir Next","Segoe UI","Helvetica Neue",Cantarell,Arial,sans-serif'}`;
+  g.font = `${serif ? "600 " : ""}${size}px ${serif ? SERIF : SANS}`;
   g.textAlign = align; g.textBaseline = "alphabetic"; g.fillStyle = color; g.fillText(str, x, y);
 }
-function plate(str, cx, y, size) {
-  g.font = `${size}px "Avenir Next","Segoe UI","Helvetica Neue",Cantarell,Arial,sans-serif`;
-  const tw = g.measureText(str).width; g.fillStyle = "rgba(35,40,43,.86)"; g.fillRect(cx - tw / 2 - 14, y - size - 7, tw + 28, size + 19);
-  text(str, cx, y, size, "center", "#f3ecdd");
+// The clock's figures each sit in a place of their own, so they don't shuffle as they change.
+function clockText(str, right, y, size, color) {
+  g.font = `600 ${size}px ${SERIF}`; const w = g.measureText("0").width;
+  let x = right; for (const c of [...str].reverse()) { const cw = c === ":" ? w * .5 : w; text(c, x - cw / 2, y, size, "center", color, true); x -= cw; }
+}
+// Words on a dark plate, broken into lines that fit. y is the last line's. Returns the plate's top.
+function plate(str, cx, y, size, room) {
+  g.font = `${size}px ${SANS}`; const lines = [""];
+  for (const word of str.split(" ")) {
+    const longer = (lines.at(-1) + " " + word).trim();
+    if (lines.at(-1) && g.measureText(longer).width > room - 28) lines.push(word); else lines[lines.length - 1] = longer;
+  }
+  const tw = Math.max(...lines.map(l => g.measureText(l).width)), lh = size * 1.3, top = y - (lines.length - 1) * lh - size - 7;
+  g.fillStyle = "rgba(35,40,43,.88)"; g.fillRect(cx - tw / 2 - 14, top, tw + 28, y - top + 12);
+  lines.forEach((l, i) => text(l, cx, y - (lines.length - 1 - i) * lh, size, "center", PALE));
+  return top;
+}
+// The seabed crew's message, and each clamp's key drawn as a keycap at the foot of its post.
+function clampLabels(s, x, w) {
+  const cx = x + w / 2, room = w - 32, size = 18 * em;
+  let top = H;
+  if (s.lock > 0 && s.state === "play") {
+    const bw = Math.min(280 * em, w * .7), bx = cx - bw / 2;
+    top = plate("Locking. Keep holding.", cx, H - 56, size, room);
+    g.fillStyle = "rgba(35,40,43,.88)"; g.fillRect(bx, H - 36, bw, 14); g.fillStyle = css(LAMP); g.fillRect(bx + 2, H - 34, (bw - 4) * clamp(s.lock / s.L.lock, 0, 1), 10);
+  } else if (s.state === "play") {
+    const words = s.noteT > 0 ? s.note : s.wait > 0 ? "Clamps resetting" : "";
+    if (words) top = plate(words, cx, H - 28, size, room);
+  }
+  s.clamps.forEach((c, i) => {
+    const words = c.sprung ? "Let go" : CLAMP[s.players === 4 ? i : 0], p = scr(cam([postX(s, i), -.35, FRONT + .3]));
+    g.font = `${size}px ${SANS}`; const kw = g.measureText(words).width + 20, kh = size + 14;
+    const kx = clamp(p[0] - kw / 2, x + 8, x + w - 8 - kw), ky = Math.min(p[1], top - kh - 8);
+    g.fillStyle = c.on ? css(LAMP) : c.sprung ? "#23282b" : "#e6e0d4"; g.fillRect(kx, ky, kw, kh);
+    g.strokeStyle = c.sprung ? "#e6e0d4" : "#23282b"; g.lineWidth = 1.5; g.strokeRect(kx, ky, kw, kh);
+    text(words, kx + kw / 2, ky + size + 4, size, "center", c.sprung ? PALE : "#23282b");
+  });
 }
 function draw(t) {
+  if (mode === "menu") { drawTitle(t); return; }
+  em = parseFloat(root.fontSize) / 16;
   const s = game, bar = Math.max(26, Math.min(44, W * 0.03)), pw = (W - bar) / 2, rx = pw + bar;
-  g.fillStyle = "#15191b"; g.fillRect(0, 0, W, H);
   drawBoat(s, t, 0, pw); drawSeabed(s, t, rx, pw);
   g.fillStyle = "#15191b"; g.fillRect(pw, 0, bar, H);
-  if (mode === "menu") return;
-  const left = Math.ceil(s.left), clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`;
-  text("Boat crew", 20, 40, 27, "left", "#23282b", true);
-  text(clock, pw - 18, 40, 27, "right", left <= 30 ? "#7e2f20" : "#23282b", true);
-  text("Seabed crew", rx + 20, 40, 27, "left", "#f3ecdd", true);
-  text(clock, W - 18, 40, 27, "right", left <= 30 ? "#f3c0a4" : "#f3ecdd", true);
-  if (s.L.help) {                                    // depth dials, easy level only
-    for (let i = 0; i < 2; i++) plate(`${i ? "Blue" : "Red"} end: ${Math.max(0, TOP_Y - s.r[i]).toFixed(1)} m down`, pw * (i ? .75 : .25), H - 22, clamp(pw * .026, 13, 18));
+  const left = Math.ceil(s.left), clock = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`, size = Math.min(27 * em, pw * .085);
+  for (const x of [0, rx]) {
+    text(x ? "Seabed crew" : "Boat crew", x + 20, 13 + size, size, "left", PALE, true);
+    clockText(clock, x + pw - 18, 13 + size, size, left <= 30 ? "#f3c0a4" : PALE);
   }
-  if (s.lock > 0 && s.state === "play") {
-    const bw = Math.min(280, pw * .6), bx = rx + pw / 2 - bw / 2;
-    plate("Locking. Keep holding.", rx + pw / 2, H - 56, 18);
-    g.fillStyle = "rgba(35,40,43,.86)"; g.fillRect(bx, H - 36, bw, 14); g.fillStyle = "#e9c27a"; g.fillRect(bx + 2, H - 34, (bw - 4) * clamp(s.lock / s.L.lock, 0, 1), 10);
-  } else if (s.noteT > 0) plate(s.note, rx + pw / 2, H - 28, 18);
-  else if (s.wait > 0) plate("Clamps resetting", rx + pw / 2, H - 28, 18);
-  if (mode === "play" && countdown > 0) { const n = String(Math.ceil(countdown)); text(n, pw / 2, H * .55, 130, "center", "#f3ecdd", true); text(n, rx + pw / 2, H * .55, 130, "center", "#f3ecdd", true); }
+  if (s.L.help) {                                    // depth dials, easy level only
+    for (let i = 0; i < 2; i++) plate(`${i ? "Blue" : "Red"} end: ${Math.max(0, TOP_Y - s.r[i]).toFixed(1)} m down`, pw * (i ? .75 : .25), H - 22, clamp(pw * .026, 13, 18) * em, pw / 2 - 8);
+  }
+  g.save(); g.beginPath(); g.rect(rx, 0, pw, H); g.clip(); clampLabels(s, rx, pw); g.restore();   // never onto the boat crew's half
+  if (mode === "play" && countdown > 0) for (const x of [0, rx]) text(String(Math.ceil(countdown)), x + pw / 2, H * .55, 130, "center", PALE, true);
 }
 
 /* ---------- Main loop ---------- */
@@ -558,13 +848,15 @@ function frame(now) {
   if (mode === "play") {
     if (countdown > 0) countdown -= dt;
     else {
-      spare += dt; const input = readInput();
-      while (spare >= DT) { step(game, input, DT); spare -= DT; spaceTap = false; }
+      spare += dt;
+      while (spare >= DT) { step(game, { ...readInput(), fresh }, DT); spare -= DT; fresh = [false, false]; }
+      if (game.clunk) { sound(game.clunk); game.clunk = ""; }
       if (game.justBumped) { game.justBumped = false; sound("bump"); }
       if (game.state !== "play") finish();
     }
   }
-  if (mode !== "menu") draw(now / 1000);
+  // The title moves slowly, so it's drawn about 15 times a second and leaves the computer free to answer keys.
+  if (mode !== "menu" || now - drawnAt > 60) { draw(now / 1000); drawnAt = now; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
