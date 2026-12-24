@@ -1,0 +1,9 @@
+# Secrets and tool leftovers: never commit these
+.dev.vars*
+.env*
+.wrangler/
+node_modules/
+# Kept out of this public repo
+reviews/
+*.zip
+*PRIVATE*

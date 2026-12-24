@@ -1,6 +1,6 @@
 # Game direction
 
-Last updated: 24 December 2026. This is not final. Playing the tunnel test may change it.
+Last updated: 24 December 2026, after the planning interview. The next thing to build is the island trip: see `SPEC.md`.
 
 ## The game in five lines
 1. Four friends live on two shores of a retrofuturistic Hong Kong, seen in first person.
@@ -50,7 +50,19 @@ Last updated: 24 December 2026. This is not final. Playing the tunnel test may c
 - The owner pitched the game to a friend as "a Big Walk-type, limited communication and exploration game", and the friend "seemed much more interested in the game after that. These are the directions to build towards."
 - "I think this is a clear "go" signal to proceed strongly in the cooperative chaos angle."
 
-What this changes in the lists above and below isn't worked out yet.
+**Planning interview, 24 December 2026** (options worded by Claude, accepted by the owner)
+- Next is a first-person trip to an outlying island at weekends, looking for tunnel parts. Exploring matters most, then awkward communication, then silly objects.
+- Players talk only through the game. Voices fade with distance, and there are a few walkie-talkies.
+- Fog, dark and dropped objects cause trouble. Nothing is lost for good. The boat leaves at dusk, after about 30 minutes, and anyone left behind gets a silly rescue.
+- Everyone carries one huge, noisy tunnel part back together.
+- Browser first, decided by a voice test. Free plan first, up to about $5 a month if needed, asking before any spending.
+
+**What this seems to change above** (Claude's reading, for the owner to confirm)
+- "Creativity comes first" → exploring comes first, and building is added later.
+- "At weekends everyone talks freely" → not on the island, where distance limits voices.
+- "The weekend group activity is sinking a tunnel section together" → fetching a tunnel part comes first. Whether sinking returns is open.
+- Saving and daily backups still stand for the full game. The island trip saves nothing, so it has none.
+- Calm weekends still hold: the sea is calm, and the trouble is on the island.
 
 ## Suggested by Claude, not agreed
 - **Weekday, 10 to 20 minutes:** make one part for the weekend's tunnel section, build freely for as long as you like, then send one short radio message. If someone misses a week, the section still goes ahead.
@@ -58,7 +70,6 @@ What this changes in the lists above and below isn't worked out yet.
 - **Visible progress:** a tunnel is hidden underwater, so a line of lights across the harbour shows how far it has got.
 - **Two reasons to keep playing:** the visible gap, and a place each person runs. A time capsule could be a cheap extra.
 - **Message limits should be charming,** like a ten-word telegram. If they're annoying, people will use their phones instead.
-- **Ordinary voice calls at first.** Voices that fade with distance come later.
 - **Building limits:** dry land, plus a cap on total pieces for speed. Basic pieces are always free. The sea never deletes anything.
 - **Cut from the first version:** free digging, island conquest and most of the technology. Tunnels would be ready-made pieces.
 - **Later extras:** simple outfits, sealed film and album ratings, sports predictions with no money, a city newspaper, a card table and boat races.
@@ -66,17 +77,19 @@ What this changes in the lists above and below isn't worked out yet.
 **Dropped:** "Typhoon Signal", a weekend storm game. It clashes with calm weekends.
 
 ## Still open
-1. Is the tunnel job fun? First answer: yes, but too easy, even on Hard, and it needs chaos. What kind of chaos is open.
+1. Is the island trip fun? The tunnel job was called fun but too easy, and people didn't really laugh.
 2. What happens on a weekday, in 10 to 20 minutes?
 3. What place does each person run in the city?
 4. Which two reasons to keep playing would really work?
-5. How do islands fit with the two shores?
+5. After the island trip, how do the two shores, weekdays and building come back in?
 6. What exactly is in the first version, and what gets cut?
 7. What does the game become after the tunnel opens?
 8. When does the "weekend" start and end, if players are in different time zones?
 9. What is it called? "Praya", an old Hong Kong word for the waterfront, is an unconfirmed working name. Nobody has checked whether it's taken.
 
 ## Suggested stages, not agreed
+**Replaced for now by the five steps in `SPEC.md`.** Kept for what comes after the island.
+
 Each stage ends with something to play. Stop after each one.
 
 | Stage | What gets built | What it tells us |

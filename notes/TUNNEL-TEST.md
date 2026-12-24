@@ -51,4 +51,6 @@ These show that each level can be won. They don't predict how people will do. Ea
 ## What happened when we played
 **24 December 2026, the first version** (one clamp, the old look), on the live site. The owner's words: "They said it was fun, but too easy (even on hard mode). There needs to be some elements of chaos for it to be fun."
 
-Not known yet: which levels were played and how often, who sat where, when people laughed, when it dragged, and whether the fourth player had enough to do. The version with two clamps hasn't been played.
+Asked later that day when people laughed, the owner said: "They didn't really laugh, to be honest. That's why they said the games should be more challenging, so more can go wrong and be eventful." By the list above, that's closer to a fail than a pass. The test is parked and the next work is the island trip (`SPEC.md`).
+
+Not known: which levels were played and how often, who sat where, when it dragged, and whether the fourth player had enough to do. The version with two clamps hasn't been played.

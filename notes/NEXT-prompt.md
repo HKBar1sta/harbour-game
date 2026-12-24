@@ -1,29 +1,29 @@
 # Prompt for the next session
 
-**The task:** work out with the owner how to take the game towards cooperative chaos, with limited communication and exploration. The first play went well but was "too easy (even on hard mode)", and the owner called that a clear "go" signal for this direction. **Plan first; build nothing until the owner has picked a stage.** The shape isn't settled, so interview the owner with multiple-choice questions, 2 or 3 at a time, then write `notes/SPEC.md` (not `docs/`, which is the public website).
+**The task:** build step 1 of `notes/SPEC.md`, the voice test, and nothing beyond it. Up to four people move dots on a flat map in the browser, talk, and hear each other fade with distance. It decides whether the game can stay in the browser.
 
-**Read first:** `CLAUDE.md`; `notes/GAME-DIRECTION.md` ("Direction after the first play", "Decided", "Still open"); the top entry of `notes/STATUS.md`; `notes/TUNNEL-TEST.md` ("What happened when we played").
+**Read first:** `CLAUDE.md`; `notes/SPEC.md`, all of it; the top entry of `notes/STATUS.md`. For the code: `~/Projects/docs/coding/PRACTICES.md`.
 
 **State to start from:** check it, don't assume it.
-- `gh pr list --repo HKBar1sta/harbour-game --state all`: pull requests 1 and 2 were merged on 24 December 2026. Pull request 3 (`stage-0-polish`: new look, two clamps, story, tunnel drawing) was waiting for the owner to play and merge it.
-- If it's merged, check that the live page matches `docs/index.html` on `main` and that the font loads.
-- The friends played the version before pull request 3.
+- Nothing in `SPEC.md` is built. It's on the branch `island-spec`, which starts from `stage-0-polish`.
+- `gh pr list --repo HKBar1sta/harbour-game --state all`: pull request 3 (`stage-0-polish`) was still open on 24 December 2026. The tunnel test is parked, so it's no longer urgent. Ask the owner whether to merge it as it stands.
+- The live page matched `main` on 24 December 2026.
 
 **First steps**
-1. Ask what's still unknown from the play: when did people laugh, when did it drag, did the fourth player have enough to do? If they've played pull request 3 too: did the two clamps make them count down out loud?
-2. Look up "Big Walk", the game the owner compared this to. It hasn't been looked up yet. Say what you found and where, then ask which parts of it the owner means.
-3. Point out where the new direction meets what's decided, and let the owner choose: calm weekends against chaos during the tunnel job; messages limited only on weekdays and only between shores; no exploring in the plan so far; "Free digging, island conquest" cut from the first version.
-4. Put two routes to the owner: a quick chaos round in the tunnel test, to find out what makes people laugh, or straight on to the first-person stage. Recommend one.
+1. Ask the owner everything in "Needed from the owner before step 1" in `SPEC.md`, in one list, each with a default. Walk them through making the Cloudflare account. Don't create it for them.
+2. Ask them to confirm two readings by Claude: "What this seems to change above" in `GAME-DIRECTION.md`, and open question 3 in `SPEC.md`.
+3. Once Wrangler is allowed, check that it runs a local copy on the owner's computer before writing any game code. If it can't, ask the owner about using another computer for the connection tests.
+4. Build and test locally, then ask before the server is first published.
 
 **Waiting, smaller**
-- "Continue to work on flaws": the flaws and the design reviews not yet run are in the top entry of `notes/STATUS.md`. Ask whether they're still worth doing if the tunnel test is about to change.
-- The open items in both 24 December entries of `notes/STATUS.md`, including whether the browser tests go in the repo.
+- The tunnel test's known flaws and unrun design reviews (`notes/STATUS.md`, second entry): left alone while it's parked.
+- Whether `CLAUDE.md` should publicly name the owner's browser and say they aren't a programmer.
+- Whether the browser tests in `reviews/browser-tests/` go in the repo. They hold details of the owner's computer that must come out first.
 
 **Don't:**
+- start step 2, or build any island, before step 1 has been played
+- create an account, publish the server, add a payment card, or turn on the relay without a yes for that one thing
+- put the room code, internet addresses or real names in the repo, a log or a report
 - merge pull requests unless the owner says so for that one, or edit `reference/storeys/`
 - move anything into "Decided" without the owner's word
-- commit the zip, the private notes file or `reviews/`. They're blocked only in the owner's own copy of the repo, by `.git/info/exclude`, so a new copy has no such block
-- put notes or hand-offs in `docs/`
-- commit anything personal, or a link to a Claude session
-
-**To test a change to the page** on the owner's computer: `reviews/browser-tests/run.sh docs`. It takes about two minutes, one run at a time, and needs Firefox as a user Flatpak. If Trivalent alone reports "timed out", look at `blurs` in its `selftest.json`: it sometimes loses focus by itself, which pauses the game.
+- put notes or hand-offs in `docs/`, or commit anything personal or a link to a Claude session

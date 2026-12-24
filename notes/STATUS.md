@@ -2,6 +2,28 @@
 
 Newest entry first. This file is public: nothing personal goes in it.
 
+## 24 December 2026: planned the island trip
+
+**Asked:** "Next steps/directions?", then a planning interview in four rounds.
+
+**Done**
+- `notes/SPEC.md`: a first-person trip to a foggy island for two to four friends, in five steps. Nothing is built.
+- `notes/GAME-DIRECTION.md` and `notes/TUNNEL-TEST.md` updated. A shared `.gitignore` added.
+- Big Walk looked up: sources are in the spec.
+
+**Decided by the owner:** the list is in `SPEC.md`. In short: first person next, exploring before building, talking only through the game, browser first with a voice test to decide, free plan first. About the tunnel test: "They didn't really laugh, to be honest."
+
+**Checked**
+- What Trivalent allows (3D yes, direct connections no, WebAssembly no): details in the spec.
+- Cloudflare's pricing and limits pages were read in full.
+- The Fable reviewer read the plan, then the fixes. Codex then reviewed it in three passes. Its last three points were wording, fixed by Claude and not reviewed again. What each found and the answers are in `reviews/island/`, on the owner's computer only.
+
+**Not checked:** voice between two real computers, 3D speed, anything on macOS, and whether Cloudflare's tool runs on the owner's computer.
+
+**Open**
+- Pull request 3 is still waiting. The tunnel test is parked.
+- Everything under "Needed from the owner before step 1" and "Still open" in the spec.
+
 ## 24 December 2026: Stage 0, polish round and two clamps
 
 **Asked:** "one more feature/visual polish round and finish the pull requests before I demonstrate the site". Then: "add some story on the purpose of this activity". Then: "the artwork for the tunnel doesn't make it look like it's a tunnel; make the drawing clearer".
