@@ -28,7 +28,7 @@
   legend{font-size:15px;color:var(--muted);padding:0;margin-bottom:8px}
   .opts{display:flex;flex-wrap:wrap;gap:8px}
   .opts label{cursor:pointer}
-  .opts input{position:absolute;opacity:0}
+  .opts input{position:absolute;opacity:0;pointer-events:none}
   .opts span{display:block;padding:9px 16px;border:1px solid var(--ink);font-size:16px}
   .opts input:checked+span{background:var(--ink);color:var(--paper)}
   .opts input:focus-visible+span,button:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
@@ -266,7 +266,7 @@ addEventListener("keydown", e => {
   // Leave arrows and Space alone when a menu control is using them.
   const onControl = mode !== "play" && e.target.closest && e.target.closest("button,input");
   if (mine && !onControl && !e.ctrlKey && !e.metaKey && !e.altKey) e.preventDefault();
-  if (mine) { down.add(e.code); if (e.code === "Space" && mode === "play") spaceTap = true; if (mode === "menu") showKeys(); }
+  if (mine) { down.add(e.code); if (e.code === "Space" && mode === "play" && countdown <= 0) spaceTap = true; if (mode === "menu") showKeys(); }
   if (e.repeat) return;
   if (e.code === "Escape") { if (mode === "play") pause(); else if (mode === "pause") resume(); }
   if (e.code === "Enter" && mode === "pause" && !onControl) resume();
@@ -322,7 +322,7 @@ function briefing() {
 function play() { mode = "play"; countdown = 3; down.clear(); spaceTap = false; show(""); document.activeElement.blur(); }
 function retry() { game = newRound(game.level, game.players); play(); }
 function pause() { mode = "pause"; endCard("Paused", "Nothing moves until you carry on.", "Carry on"); }
-function resume() { mode = "play"; down.clear(); show(""); document.activeElement.blur(); last = performance.now(); }
+function resume() { mode = "play"; down.clear(); spaceTap = false; show(""); document.activeElement.blur(); last = performance.now(); }
 function endCard(title, text, button) {
   $("endTitle").textContent = title; $("endText").textContent = text; $("again").textContent = button;
   show("end");
@@ -337,6 +337,8 @@ function finish() {
     endCard("Out of time", "The weather is closing in. The section is safe, so you can go straight back out.", "Try again");
   }
 }
+// A choice made with the mouse lets go of the keyboard, so the arrow keys in the keyboard check can't change it.
+$("menu").addEventListener("click", e => { if (e.target.matches(".opts span")) setTimeout(() => document.activeElement.blur()); });
 $("go").onclick = briefing;
 $("ready").onclick = play;
 $("again").onclick = () => mode === "pause" ? resume() : retry();

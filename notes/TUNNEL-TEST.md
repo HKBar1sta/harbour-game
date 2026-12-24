@@ -17,11 +17,15 @@ It's one file with no outside downloads. The difficulty numbers are in the block
 | What | Result |
 |---|---|
 | Chromium, headless on Linux | Controls, both player modes, pause, win, lose and retry worked |
-| WebKit (WebKitGTK), on Linux | One full winning round worked |
+| Trivalent (Chromium 159), headless on Linux | The same worked, using simulated key presses. Not tested with real keys |
+| Firefox 162, headless on Linux | The same worked, including W, A, Up, Left and Space held at once. Pressing Space or Enter on a focused button couldn't be tested |
+| WebKit (WebKitGTK 2.54), on Linux | The same worked, including those five keys held at once |
+| Google Chrome itself | Not tested |
 | Safari on a Mac | Not tested |
-| Firefox | Not tested: it couldn't be installed |
-| Trivalent | Not tested |
+| A real laptop keyboard | Not tested. The tests sent key presses by software, so they can't show whether a keyboard drops keys |
 | Real people | Not tested |
+
+Three keyboard bugs were found and fixed on the same day. Arrow keys used in the keyboard check could change a choice made with the mouse. Tapping Space during the countdown counted as a failed lock. Pressing Space and Esc together could do the same after a pause.
 
 **Simulated crews**, 150 rounds for each setting:
 
